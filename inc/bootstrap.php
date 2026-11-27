@@ -1,0 +1,223 @@
+<?php
+/**
+ * Núcleo de Gas JR: configuración, usuarios, sesión, pedidos y respaldos.
+ * Los datos viven FUERA de public_html, en la carpeta gasjr-data (hermana de public_html),
+ * para que un deploy de GitHub o una reinstalación no borre la configuración del panel.
+ */
+declare(strict_types=1);
+
+if (!defined('GASJR_DATA')) {
+    $envData = getenv('GASJR_DATA');
+    define('GASJR_DATA', $envData ? rtrim($envData, '/') : dirname(__DIR__, 2) . '/gasjr-data');
+}
+const GJ_USUARIO_PRUEBA = 'admin';
+const GJ_CLAVE_PRUEBA   = 'gasjr2026';
+const GJ_KG             = ['5', '11', '15', '45'];
+const GJ_ESTADOS        = ['nuevo' => 'Nuevo', 'confirmado' => 'Confirmado', 'en_camino' => 'En camino', 'entregado' => 'Entregado', 'cancelado' => 'Cancelado'];
+
+date_default_timezone_set('America/Santiago');
+
+function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+
+function gj_clp($n): string { return '$' . number_format((int)$n, 0, ',', '.'); }
+
+/* ---------- Archivos ---------- */
+function gj_ensure_data(): void {
+    foreach ([GASJR_DATA, GASJR_DATA . '/respaldos'] as $d) {
+        if (!is_dir($d) && !@mkdir($d, 0750, true)) {
+            throw new RuntimeException('No se pudo crear la carpeta de datos: ' . $d . '. Créala a mano junto a public_html.');
+        }
+    }
+    if (!is_file(GASJR_DATA . '/.htaccess')) @file_put_contents(GASJR_DATA . '/.htaccess', "Require all denied\n");
+}
+
+function gj_write_php(string $file, array $data): void {
+    gj_ensure_data();
+    $code = "<?php\n// Generado por el panel de Gas JR el " . date('Y-m-d H:i:s') . ". No lo borres.\nreturn " . var_export($data, true) . ";\n";
+    $tmp = $file . '.tmp' . bin2hex(random_bytes(4));
+    if (file_put_contents($tmp, $code, LOCK_EX) === false) throw new RuntimeException('No se pudo escribir ' . basename($file));
+    @chmod($tmp, 0640);
+    if (!rename($tmp, $file)) { @unlink($tmp); throw new RuntimeException('No se pudo guardar ' . basename($file)); }
+    if (function_exists('opcache_invalidate')) @opcache_invalidate($file, true);
+}
+
+function gj_read_php(string $file): array {
+    if (!is_file($file)) return [];
+    if (function_exists('opcache_invalidate')) @opcache_invalidate($file, true);
+    $d = include $file;
+    return is_array($d) ? $d : [];
+}
+
+/* ---------- Configuración del sitio ---------- */
+function gj_defaults(): array { return require __DIR__ . '/defaults.php'; }
+
+function gj_merge(array $def, array $cur): array {
+    foreach ($def as $k => $v) {
+        if (!array_key_exists($k, $cur)) $cur[$k] = $v;
+        elseif (is_array($v) && is_array($cur[$k]) && $v && !array_is_list($v)) $cur[$k] = gj_merge($v, $cur[$k]);
+    }
+    return $cur;
+}
+
+function gj_config(bool $fresh = false): array {
+    static $c = null;
+    if ($c !== null && !$fresh) return $c;
+    return $c = gj_merge(gj_defaults(), gj_read_php(GASJR_DATA . '/config.php'));
+}
+
+function gj_save_config(array $c, string $quien, string $que): void {
+    $f = GASJR_DATA . '/config.php';
+    gj_ensure_data();
+    if (is_file($f)) {
+        @copy($f, GASJR_DATA . '/respaldos/config-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '.php');
+        gj_prune_backups();
+    }
+    gj_write_php($f, $c);
+    gj_config(true);
+    gj_log($quien, $que);
+}
+
+function gj_backups(): array {
+    $l = glob(GASJR_DATA . '/respaldos/config-*.php') ?: [];
+    rsort($l);
+    return $l;
+}
+function gj_prune_backups(int $keep = 40): void { foreach (array_slice(gj_backups(), $keep) as $f) @unlink($f); }
+
+/* ---------- Registro de actividad ---------- */
+function gj_log(string $quien, string $que): void {
+    gj_ensure_data();
+    $line = json_encode(['t' => date('Y-m-d H:i:s'), 'u' => $quien, 'a' => $que, 'ip' => gj_ip()], JSON_UNESCAPED_UNICODE) . "\n";
+    @file_put_contents(GASJR_DATA . '/actividad.log', $line, FILE_APPEND | LOCK_EX);
+}
+function gj_read_log(int $n = 60): array {
+    $f = GASJR_DATA . '/actividad.log';
+    if (!is_file($f)) return [];
+    $lines = array_slice(file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [], -$n);
+    return array_reverse(array_filter(array_map(fn($l) => json_decode($l, true), $lines)));
+}
+function gj_ip(): string { return substr((string)($_SERVER['REMOTE_ADDR'] ?? 'cli'), 0, 45); }
+
+/* ---------- Usuarios ---------- */
+function gj_users(): array {
+    $f = GASJR_DATA . '/usuarios.php';
+    $u = gj_read_php($f);
+    if (!$u) {
+        $u = [GJ_USUARIO_PRUEBA => ['nombre' => 'Administrador', 'hash' => password_hash(GJ_CLAVE_PRUEBA, PASSWORD_DEFAULT), 'rol' => 'admin', 'prueba' => true, 'creado' => date('Y-m-d H:i')]];
+        gj_write_php($f, $u);
+    }
+    return $u;
+}
+function gj_save_users(array $u): void { gj_write_php(GASJR_DATA . '/usuarios.php', $u); }
+
+/* ---------- Sesión y seguridad ---------- */
+function gj_session(): void {
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    session_name('gasjr_panel');
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'secure' => $https, 'samesite' => 'Lax']);
+    session_start();
+}
+function gj_csrf(): string {
+    gj_session();
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    return $_SESSION['csrf'];
+}
+function gj_csrf_field(): string { return '<input type="hidden" name="csrf" value="' . e(gj_csrf()) . '">'; }
+function gj_check_csrf(): bool { return hash_equals(gj_csrf(), (string)($_POST['csrf'] ?? '')); }
+
+function gj_attempts(): array { return gj_read_php(GASJR_DATA . '/intentos.php'); }
+function gj_blocked(): int {
+    $a = gj_attempts()[gj_ip()] ?? null;
+    if (!$a || $a['n'] < 5) return 0;
+    $left = $a['t'] + 900 - time();
+    return max(0, $left);
+}
+function gj_fail(): void {
+    $all = gj_attempts(); $ip = gj_ip(); $now = time();
+    foreach ($all as $k => $v) if ($v['t'] + 900 < $now) unset($all[$k]);
+    $all[$ip] = ['n' => ($all[$ip]['n'] ?? 0) + 1, 't' => $now];
+    gj_write_php(GASJR_DATA . '/intentos.php', $all);
+}
+function gj_clear_fail(): void { $all = gj_attempts(); unset($all[gj_ip()]); gj_write_php(GASJR_DATA . '/intentos.php', $all); }
+
+function gj_login(string $user, string $pass): bool {
+    $users = gj_users();
+    $u = $users[$user] ?? null;
+    if (!$u || !password_verify($pass, $u['hash'])) { gj_fail(); gj_log($user ?: '?', 'Intento de acceso fallido'); return false; }
+    gj_clear_fail();
+    session_regenerate_id(true);
+    $_SESSION['u'] = $user; $_SESSION['t'] = time();
+    if (password_needs_rehash($u['hash'], PASSWORD_DEFAULT)) { $users[$user]['hash'] = password_hash($pass, PASSWORD_DEFAULT); gj_save_users($users); }
+    gj_log($user, 'Inició sesión');
+    return true;
+}
+function gj_user(): ?array {
+    gj_session();
+    if (empty($_SESSION['u'])) return null;
+    if (time() - (int)($_SESSION['t'] ?? 0) > 7200) { gj_logout(); return null; }
+    $_SESSION['t'] = time();
+    $u = gj_users()[$_SESSION['u']] ?? null;
+    return $u ? $u + ['usuario' => $_SESSION['u']] : null;
+}
+function gj_logout(): void {
+    gj_session(); $_SESSION = [];
+    if (ini_get('session.use_cookies')) { $p = session_get_cookie_params(); setcookie(session_name(), '', time() - 3600, $p['path'], '', $p['secure'], $p['httponly']); }
+    session_destroy();
+}
+
+/* ---------- Pedidos ---------- */
+function gj_pedidos_file(): string { return GASJR_DATA . '/pedidos.json'; }
+function gj_pedidos(): array {
+    $f = gj_pedidos_file();
+    if (!is_file($f)) return [];
+    $d = json_decode((string)file_get_contents($f), true);
+    return is_array($d) ? $d : [];
+}
+/** Modifica la lista de pedidos con bloqueo de archivo para evitar choques. */
+function gj_pedidos_update(callable $fn) {
+    gj_ensure_data();
+    $h = fopen(gj_pedidos_file(), 'c+');
+    if (!$h) throw new RuntimeException('No se pudo abrir pedidos.json');
+    flock($h, LOCK_EX);
+    $raw = stream_get_contents($h);
+    $list = json_decode($raw ?: '[]', true) ?: [];
+    $res = $fn($list);
+    ftruncate($h, 0); rewind($h);
+    fwrite($h, json_encode(array_values($list), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+    fflush($h); flock($h, LOCK_UN); fclose($h);
+    return $res;
+}
+
+/* ---------- Datos públicos para la página ---------- */
+function gj_wa_digits(string $n): string { return preg_replace('/\D/', '', $n); }
+
+function gj_public(array $c): array {
+    $p = ['domicilio' => [], 'local' => []];
+    foreach ($c['precios']['items'] as $kg => $v) { $p['domicilio'][$kg] = $v['domicilio']; $p['local'][$kg] = $v['local']; }
+    $locales = [['n' => $c['local']['nombre'], 'd' => $c['local']['direccion']]];
+    if ($c['local2']['activo'] && $c['local2']['direccion']) $locales[] = ['n' => $c['local2']['nombre'], 'd' => $c['local2']['direccion']];
+    $t = $c['pagos']['transferencia'];
+    return [
+        'telefono'  => $c['contacto']['telefono'],
+        'whatsapp'  => gj_wa_digits($c['contacto']['whatsapp'] ?: $c['contacto']['telefono']),
+        'redes'     => $c['redes'],
+        'precios'   => $p,
+        'comunas'   => array_values($c['reparto']['comunas']),
+        'locales'   => $locales,
+        'pagos'     => array_values($c['pagos']['medios']),
+        'notas'     => [
+            'domicilio' => 'Precio a domicilio en ' . $c['reparto']['resumen'] . '. Pide por WhatsApp, llamada o con el asistente.',
+            'local'     => 'Precio especial retirando en nuestro local, ' . $c['local']['direccion'] . '.',
+        ],
+        'transferencia' => ($t['activo'] && $t['numero']) ? array_intersect_key($t, array_flip(['banco', 'tipo', 'numero', 'titular', 'rut', 'email'])) : null,
+        'registrar' => (bool)$c['pedidos']['registrar'],
+    ];
+}
+
+function gj_maps_url(string $dir, string $comuna): string {
+    return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(trim($dir . ', ' . ($comuna ?: 'Santiago') . ', Chile'));
+}
+function gj_maps_embed(string $dir, string $comuna): string {
+    return 'https://www.google.com/maps?q=' . rawurlencode(trim($dir . ', ' . ($comuna ?: 'Santiago') . ', Chile')) . '&output=embed';
+}

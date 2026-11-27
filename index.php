@@ -532,6 +532,47 @@ section.band#seguridad{padding-top:56px}
   .foot{padding-block:44px 32px;gap:28px}
   .perks div{padding-block:16px}
 }
+
+/* ===== Animaciones ===== */
+#progreso{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:3px;z-index:20;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#1240c4,#5aa0ff,#1fb855);pointer-events:none}
+.top .nav{transition:padding .35s var(--ease)}
+.top.scrolled .nav{padding-block:10px}
+.btn,.pbtn,.chip,.mb-order,.mb-wa{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;transform:scale(0);background:currentColor;opacity:.25;pointer-events:none;animation:ripple .6s ease-out forwards}
+@keyframes ripple{to{transform:scale(2.6);opacity:0}}
+.seg{position:relative}
+.seg button{position:relative;z-index:1;transition:color .35s}
+.seg.has-ind button.on{background:transparent}
+.seg-ind{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:#fff;box-shadow:0 6px 16px -8px #0008;transition:transform .45s var(--ease),width .45s var(--ease)}
+@media (prefers-reduced-motion:no-preference){
+  .hero-copy > *{animation:heroIn .9s var(--ease) both}
+  .hero-copy > :nth-child(1){animation-delay:.05s}.hero-copy > :nth-child(2){animation-delay:.15s}.hero-copy > :nth-child(3){animation-delay:.28s}
+  .hero-copy > :nth-child(4){animation-delay:.4s}.hero-copy > :nth-child(5){animation-delay:.52s}
+  @keyframes heroIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  .hero h1 em{background:linear-gradient(90deg,var(--brand) 0%,#5aa0ff 25%,var(--brand) 50%,#5aa0ff 75%,var(--brand) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 7s linear infinite}
+  @keyframes brillo{to{background-position:-200% 0}}
+  .stage::before{animation:halo 8s ease-in-out infinite}
+  @keyframes halo{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+  .lineup{transition:transform .6s var(--ease);transform:translate3d(calc(var(--mx,0) * 14px),calc(var(--my,0) * 8px),0)}
+  .unit .foto-cil{animation:flota 6s ease-in-out infinite}
+  .unit:nth-child(2) .foto-cil{animation-delay:-1.5s}.unit:nth-child(3) .foto-cil{animation-delay:-3s}.unit:nth-child(4) .foto-cil{animation-delay:-4.5s}
+  @keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .logo .mark path,.f-logo .mark path,.asst-av .mark path{transform-origin:24px 33px;animation:llama 2.6s ease-in-out infinite}
+  .logo .mark path:last-of-type,.f-logo .mark path:last-of-type,.asst-av .mark path:last-of-type{animation-duration:1.9s;animation-delay:-.6s}
+  @keyframes llama{0%,100%{transform:scale(1,1)}30%{transform:scale(.96,1.06)}60%{transform:scale(1.03,.95)}}
+  .btn-primary::after,.pbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-130%);animation:destello 5s ease-in-out 2s infinite;pointer-events:none}
+  .pbtn::after{background:linear-gradient(110deg,transparent 30%,#1240c422 50%,transparent 70%);animation-delay:3s}
+  @keyframes destello{0%,70%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+  .perks div:hover svg{animation:salto .6s var(--ease)}
+  @keyframes salto{40%{transform:translateY(-5px) rotate(-6deg)}70%{transform:translateY(1px)}}
+  .js-anim .reveal{animation:none!important}
+  .js-anim .a-in{opacity:0;transform:translateY(28px) scale(.985);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+  .js-anim .a-in.a-on{opacity:1;transform:none}
+  .comunas li,.pcard{will-change:transform}
+  .mbar{animation:barra .6s var(--ease) .8s both}
+  @keyframes barra{from{transform:translateY(110%)}to{transform:none}}
+  .price-tag b{display:inline-block}
+}
 .aviso{position:relative;z-index:16;padding:11px max(16px,env(safe-area-inset-right,0px)) 11px max(16px,env(safe-area-inset-left,0px));text-align:center;font-size:14px;font-weight:600;background:var(--ink);color:#fff}
 .aviso.alerta{background:#b42318}.aviso.ok{background:#127a3e}
 .foot a.staff{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:13.5px;color:var(--muted)}
@@ -1072,6 +1113,67 @@ function gjEstado(){
   $("asstClose").onclick = close; back.onclick = close;
   $("asstReset").onclick = () => reset();
   addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) close(); });
+})();
+
+/* ===== Animaciones ===== */
+(function(){
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Barra de progreso de lectura
+  const bar = document.createElement("div"); bar.id = "progreso"; bar.setAttribute("aria-hidden", "true"); document.body.appendChild(bar);
+  let pend = false;
+  addEventListener("scroll", () => { if (pend) return; pend = true; requestAnimationFrame(() => {
+    const h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")"; pend = false; }); }, {passive:true});
+  // Onda al tocar botones
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest(".btn,.pbtn,.chip,.mb-order,.mb-wa"); if (!b || quieto) return;
+    const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height), o = document.createElement("span");
+    o.className = "ripple"; o.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s/2}px;top:${e.clientY - r.top - s/2}px`;
+    b.appendChild(o); setTimeout(() => o.remove(), 650);
+  });
+  // Pastilla que se desliza en el selector de precios
+  document.querySelectorAll(".seg").forEach(seg => {
+    const ind = document.createElement("span"); ind.className = "seg-ind"; seg.prepend(ind); seg.classList.add("has-ind");
+    const mover = () => { const on = seg.querySelector("button.on"); if (!on) return; ind.style.width = on.offsetWidth + "px"; ind.style.transform = `translateX(${on.offsetLeft}px)`; };
+    seg.addEventListener("click", () => requestAnimationFrame(mover)); addEventListener("resize", mover); mover();
+  });
+  if (quieto) return;
+  // Cilindros que siguen el mouse
+  const stage = document.querySelector(".stage");
+  if (stage && matchMedia("(hover: hover)").matches) {
+    stage.addEventListener("pointermove", e => { const r = stage.getBoundingClientRect();
+      stage.style.setProperty("--mx", ((e.clientX - r.left) / r.width - .5).toFixed(3)); stage.style.setProperty("--my", ((e.clientY - r.top) / r.height - .5).toFixed(3)); });
+    stage.addEventListener("pointerleave", () => { stage.style.setProperty("--mx", 0); stage.style.setProperty("--my", 0); });
+  }
+  // Números que cuentan
+  const fmt = n => n.toLocaleString("es-CL");
+  function contar(el, pre){
+    const t = el.textContent.trim(), m = t.match(/^(\D*)([\d.]+)(\D*)$/); if (!m) return;
+    const fin = +m[2].replace(/\./g, ""); if (!fin) return;
+    const t0 = performance.now(), dur = 1100;
+    const paso = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = m[1] + fmt(Math.round(fin * e)) + m[3]; if (k < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  }
+  // Aparición al bajar, en cascada
+  document.documentElement.classList.add("js-anim");
+  const grupos = [".sec-head", ".prices-head", ".pcard", ".perks .wrap > div", ".local", ".zonas-grid", ".safety-list li", ".emergency", ".foot > div", ".deal-note"];
+  const items = [];
+  grupos.forEach(sel => document.querySelectorAll(sel).forEach(el => {
+    if (el.closest(".hero-copy")) return;
+    const hermanos = [...el.parentElement.children].filter(x => x.matches(sel));
+    el.style.setProperty("--d", (Math.max(0, hermanos.indexOf(el)) * 0.09).toFixed(2) + "s");
+    el.classList.add("a-in"); items.push(el);
+  }));
+  const ver = el => {
+    el.classList.add("a-on");
+    el.querySelectorAll(".pamt .pv").forEach(v => setTimeout(() => contar(v), 250));
+  };
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { ver(en.target); io.unobserve(en.target); } }), {rootMargin:"0px 0px -8% 0px", threshold:.12});
+    items.forEach(el => io.observe(el));
+  } else items.forEach(ver);
+  setTimeout(() => items.forEach(el => el.classList.add("a-on")), 4000); // red de seguridad
+  const tag = document.querySelector(".price-tag b"); if (tag) setTimeout(() => contar(tag), 700);
 })();
 </script>
 </body>

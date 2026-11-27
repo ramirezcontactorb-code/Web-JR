@@ -197,3 +197,5 @@ input:hover,select:hover,textarea:hover{border-color:#c5cee2}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14.5px}
+.pill.on{background:var(--ok-bg);color:var(--ok)}.pill.off{background:#eef0f4;color:#6b7280}
+.dsw{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:14px;background:var(--soft)}

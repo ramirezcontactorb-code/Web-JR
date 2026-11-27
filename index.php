@@ -17,6 +17,7 @@ $tagMin = $tagVals ? min($tagVals) : null;
 $tagModo = ($tagMin !== null && $tagMin === ($items[$tagKg]['local'] ?? null)) ? 'en local' : 'a domicilio';
 $CYL = ['5' => [166, 36], '11' => [188, 40], '15' => [218, 48], '45' => [336, 30]];
 $redes = array_filter($c['redes']);
+$desc = !empty($c['precios']['descuento']);
 header('Content-Type: text/html; charset=utf-8');
 ?><!doctype html>
 <html lang="es">
@@ -559,7 +560,7 @@ section.band#seguridad{padding-top:56px}
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <span class="eyebrow">Gas licuado · Región Metropolitana</span>
-      <h1>Gas a domicilio <em>rápido y con descuento</em></h1>
+      <h1>Gas a domicilio <em><?= $desc ? 'rápido y con descuento' : 'rápido y seguro' ?></em></h1>
       <p class="lead">Cilindros de 5, 11, 15 y 45 kg. Pide en 1 minuto y te lo llevamos a tu casa, o retíralo en nuestro local con precio especial.</p>
       <div class="hero-ctas">
         <button class="btn btn-primary js-order" type="button">Hacer pedido <span aria-hidden="true">→</span></button>
@@ -570,7 +571,7 @@ section.band#seguridad{padding-top:56px}
     </div>
 
     <div class="stage">
-      <?php if ($tagMin !== null): ?><div class="price-tag"><small>Cilindro <?= e($tagKg) ?> kg</small><b>desde <?= e(gj_clp($tagMin)) ?></b><span>con descuento <?= e($tagModo) ?></span></div><?php endif; ?>
+      <?php if ($tagMin !== null): ?><div class="price-tag"><small>Cilindro <?= e($tagKg) ?> kg</small><b>desde <?= e(gj_clp($tagMin)) ?></b><span><?= $desc ? 'con descuento ' : 'precio ' ?><?= e($tagModo) ?></span></div><?php endif; ?>
       <div class="lineup" aria-label="Cilindros de 5, 11, 15 y 45 kg">
         <div class="unit u5"><div class="cyl-svg js-cyl" data-h="166"></div><span class="lbl">5<small>KG</small></span></div>
         <div class="unit u11"><div class="cyl-svg js-cyl" data-h="188"></div><span class="lbl">11<small>KG</small></span></div>
@@ -599,7 +600,7 @@ section.band#seguridad{padding-top:56px}
           <div class="ph-copy">
             <span class="eyebrow">Formatos y precios</span>
             <h2>El cilindro justo para <em>tu casa o negocio</em></h2>
-            <p>Aceptamos cilindros de cualquier color (naranjo, blanco o amarillo). Precios con descuento escaneando el QR.</p>
+            <p>Aceptamos cilindros de cualquier color (naranjo, blanco o amarillo).<?= $desc ? ' Precios con descuento escaneando el QR.' : '' ?></p>
           </div>
           <div class="seg" role="group" aria-label="Tipo de entrega">
             <button type="button" class="on" data-seg="domicilio" aria-pressed="true">A domicilio</button>
@@ -612,7 +613,7 @@ section.band#seguridad{padding-top:56px}
             <div class="pimg"><div class="js-cyl" data-h="<?= $hh ?>" style="width:<?= $ww ?>%"></div></div>
             <div class="pinfo"><span class="pkg"><?= e($kg) ?> kg</span>
             <?php if ($d === null && $l === null): ?><span class="pamt consult">Consultar</span><span class="plbl">precio del día</span>
-            <?php else: ?><span class="pamt" data-domicilio="<?= e($d ?? 'Consultar') ?>" data-local="<?= e($l ?? 'Consultar') ?>"><small<?= $d === null ? ' hidden' : '' ?>>$</small><span class="pv"><?= e($d ?? 'Consultar') ?></span></span><span class="plbl">con descuento</span><span class="offer-qr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg>escaneando el QR</span>
+            <?php else: ?><span class="pamt" data-domicilio="<?= e($d ?? 'Consultar') ?>" data-local="<?= e($l ?? 'Consultar') ?>"><small<?= $d === null ? ' hidden' : '' ?>>$</small><span class="pv"><?= e($d ?? 'Consultar') ?></span></span><?php if ($desc): ?><span class="plbl">con descuento</span><span class="offer-qr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg>escaneando el QR</span><?php else: ?><span class="plbl">por cilindro</span><?php endif; ?>
             <?php endif; ?></div>
             <button class="pbtn js-order" type="button" data-modo="domicilio" data-kg="<?= e($kg) ?>">Pedir <?= e($kg) ?> kg</button>
           </article>
@@ -903,9 +904,9 @@ document.querySelectorAll(".js-copy").forEach(b => b.addEventListener("click", (
     });
   }
 
-  function precioTxt(kg){ const p = PRECIOS[S.modo][kg]; return p ? clp(p) + " c/u con descuento" : "Precio a confirmar"; }
+  function precioTxt(kg){ const p = PRECIOS[S.modo][kg]; return p ? clp(p) + (GASJR.descuento ? " c/u con descuento" : " c/u") : "Precio a confirmar"; }
   function stepCil(){
-    bot("¿Qué cilindros necesitas? Elige la cantidad.<small>Precios con descuento escaneando el QR.</small>").then(()=>{
+    bot("¿Qué cilindros necesitas? Elige la cantidad." + (GASJR.descuento ? "<small>Precios con descuento escaneando el QR.</small>" : "")).then(()=>{
       controls(`<div class="qty">${KGS.map(k=>`
         <div class="qrow"><span class="qk">${k} kg</span><span class="qp">${precioTxt(k)}</span>
         <button class="qbtn" data-k="${k}" data-d="-1" aria-label="Quitar cilindro de ${k} kg">−</button>
@@ -973,7 +974,7 @@ document.querySelectorAll(".js-copy").forEach(b => b.addEventListener("click", (
     else L.push("Entrega: retiro en " + S.local.n + " (" + S.local.d + ")");
     L.push("Pago: " + S.pago);
     if (S.nombre) L.push("Nombre: " + S.nombre);
-    if (t) L.push("Total estimado: " + clp(t) + (pend.length ? " + " + pend.join(" y ") + " a confirmar" : "") + " (precio con descuento escaneando el QR)");
+    if (t) L.push("Total estimado: " + clp(t) + (pend.length ? " + " + pend.join(" y ") + " a confirmar" : "") + (GASJR.descuento ? " (precio con descuento escaneando el QR)" : ""));
     else L.push("Precio: a confirmar");
     return L.join("\n");
   }
@@ -995,7 +996,7 @@ document.querySelectorAll(".js-copy").forEach(b => b.addEventListener("click", (
     const rows = [["Cilindros", itemsTxt().join("<br>")],
       ...(S.modo === "domicilio" ? [["Entrega","A domicilio"],["Comuna",esc(S.comuna)],["Dirección",esc(S.dir)]] : [["Retiro",esc(S.local.n)],["Dirección",esc(S.local.d)]]),
       ["Pago", S.pago], ...(S.nombre ? [["Nombre", esc(S.nombre)]] : [])];
-    const tot = t ? `<div class="sum-total"><span>Total estimado</span><span>${clp(t)}</span></div>${pend.length ? `<small>${pend.join(" y ")}: precio a confirmar.</small>` : ""}<small>Precio con descuento escaneando el QR.</small>` : `<small>Te confirmaremos el precio por WhatsApp.</small>`;
+    const tot = t ? `<div class="sum-total"><span>Total estimado</span><span>${clp(t)}</span></div>${pend.length ? `<small>${pend.join(" y ")}: precio a confirmar.</small>` : ""}${GASJR.descuento ? "<small>Precio con descuento escaneando el QR.</small>" : ""}` : `<small>Te confirmaremos el precio por WhatsApp.</small>`;
     bot(`Este es tu pedido:<dl class="sum">${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl>${tot}${transfHtml()}`).then(()=>{
       const msg = texto(), hay = typeof TIENE_NUMERO !== "undefined" && TIENE_NUMERO;
       const wa = hay ? "https://wa.me/" + GASJR.whatsapp + "?text=" + encodeURIComponent(msg) : null;

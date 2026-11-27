@@ -206,6 +206,7 @@ function gj_public(array $c): array {
         ],
         'transferencia' => ($t['activo'] && $t['numero']) ? array_intersect_key($t, array_flip(['banco', 'tipo', 'numero', 'titular', 'rut', 'email'])) : null,
         'registrar' => (bool)$c['pedidos']['registrar'],
+        'descuento' => !empty($c['precios']['descuento']),
     ];
 }
 

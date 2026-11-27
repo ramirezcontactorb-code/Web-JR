@@ -63,7 +63,9 @@ if ($yo && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $mp = (string)($_POST['mas_pedido'] ?? '');
                 $c['precios']['mas_pedido'] = in_array($mp, GJ_KG, true) ? $mp : '';
                 $c['precios']['nota'] = post('nota', 200);
-                gj_save_config($c, $quien, 'Actualizó precios'); flash('Precios guardados. Ya se ven en la página.'); ir('precios');
+                $antes = !empty(gj_config()['precios']['descuento']);
+                $c['precios']['descuento'] = isset($_POST['descuento']);
+                gj_save_config($c, $quien, 'Actualizó precios' . ($antes !== $c['precios']['descuento'] ? ($c['precios']['descuento'] ? ' (activó descuentos)' : ' (desactivó descuentos)') : '')); flash('Precios guardados. Ya se ven en la página.'); ir('precios');
             case 'contacto':
                 $tel = post('telefono', 30); $wa = post('whatsapp', 30);
                 if (strlen(gj_wa_digits($tel)) < 8) $err[] = 'El teléfono no parece válido.';
@@ -307,7 +309,11 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
   </section>
 <?php break; case 'precios': ?>
   <form class="card" method="post"><?= gj_csrf_field() ?><input type="hidden" name="accion" value="precios">
-    <div class="card-h"><h2>Precios con descuento</h2></div>
+    <div class="card-h"><h2>Precios</h2><span class="pill <?= !empty($c['precios']['descuento']) ? 'on' : 'off' ?>"><?= !empty($c['precios']['descuento']) ? 'Descuentos activos' : 'Descuentos apagados' ?></span></div>
+    <div class="dsw">
+      <label class="switch"><input type="checkbox" name="descuento" id="descuento" <?= !empty($c['precios']['descuento']) ? 'checked' : '' ?>><span></span><b>Mostrar como precios con descuento</b></label>
+      <p class="muted small">Encendido: la página muestra “con descuento” y la etiqueta “escaneando el QR” bajo cada precio, y el asistente lo menciona. Apagado: se muestran como precios normales.</p>
+    </div>
     <p class="muted">Escribe solo números (ej: 21000). Deja vacío para mostrar “Consultar”. Los cambios se ven al instante en la tabla de precios, la portada y el asistente.</p>
     <div class="ptable">
       <div class="ph"><span>Cilindro</span><span>A domicilio</span><span>Retiro en local</span><span>Más pedido</span></div>

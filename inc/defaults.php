@@ -32,6 +32,7 @@ return [
       '15' => ['domicilio' => 27000, 'local' => 26000],
       '45' => ['domicilio' => null,  'local' => null],
     ],
+    'descuento'  => true,   // muestra “con descuento” y “escaneando el QR”
     'mas_pedido' => '11',
     'nota' => 'Precios sujetos a cambios según la fecha; consulta por teléfono o WhatsApp.',
   ],

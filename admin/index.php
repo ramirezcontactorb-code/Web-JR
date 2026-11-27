@@ -397,7 +397,7 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
   <form class="card" method="post"><?= gj_csrf_field() ?><input type="hidden" name="accion" value="reparto">
     <div class="card-h"><h2>Zona de reparto</h2></div>
     <div class="cols">
-      <?= campo('Título', 'titulo', $R['titulo'], 'maxlength="90"') ?><?= campo('Parte destacada en azul', 'destacado', $R['destacado'], 'maxlength="60"') ?>
+      <?= campo('Título', 'titulo', $R['titulo'], 'maxlength="90"') ?><?= campo('Parte destacada en azul (opcional)', 'destacado', $R['destacado'], 'maxlength="60"') ?>
       <?= campo('Texto', 'texto', $R['texto'], 'maxlength="240"') ?><?= campo('Resumen corto', 'resumen', $R['resumen'], 'maxlength="90"', 'Se usa en la franja de la portada y en la nota de precios.') ?>
     </div>
     <label class="f"><span>Comunas que aparecen en el asistente</span><textarea name="comunas" id="comunas" rows="8"><?= e(implode("\n", $R['comunas'])) ?></textarea><small>Una por línea. El cliente elige su comuna de esta lista al pedir a domicilio (siempre puede elegir “Otra comuna”).</small></label>

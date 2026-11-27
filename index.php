@@ -573,6 +573,39 @@ section.band#seguridad{padding-top:56px}
   @keyframes barra{from{transform:translateY(110%)}to{transform:none}}
   .price-tag b{display:inline-block}
 }
+
+/* ===== Muestra: menos IA ===== */
+.eyebrow{display:none!important}
+.hero h1{font-size:clamp(38px,4.6vw,62px)!important;letter-spacing:-.03em}
+.hero h1 em{display:inline!important;background:none!important;color:var(--brand)!important;-webkit-text-fill-color:currentColor;animation:none!important;position:relative;white-space:nowrap}
+.trazo::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-.12em;height:.32em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'%3E%3Cpath d='M3 14 C 60 6, 120 4, 180 9 S 270 13, 297 6' fill='none' stroke='%23f5b300' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%;z-index:-1}
+.hero h1 em::before{display:none}
+.stage::before{animation:none!important;background:#f1f4fb!important;border-radius:24px!important;width:100%!important;aspect-ratio:auto!important;height:78%;top:58%!important}
+.unit .foto-cil{animation:none!important}
+.lineup{transform:none!important}
+.btn-primary{background:var(--ink)!important;box-shadow:none!important;border-radius:12px}
+.btn,.btn-soft{border-radius:12px}
+.btn-primary::after,.pbtn::after,.prices::after{display:none!important}
+.price-tag{animation:none!important;border-radius:10px;box-shadow:none;border:2px solid var(--ink);transform:rotate(-2deg)}
+.price-tag b{color:var(--ink)}
+.prices{background:var(--ink)!important;border-radius:16px!important}
+.pcard{background:#ffffff0a!important;border-radius:12px!important;border-color:#ffffff1f}
+.pcard:hover{transform:none!important}
+.pimg{background:none!important}
+.pcard .tag{background:#f5b300!important;color:var(--ink)!important;border-radius:6px}
+.pbtn{border-radius:8px}
+.seg{border-radius:10px}.seg-ind,.seg button{border-radius:7px!important}
+.sec-head h2,.prices h2{letter-spacing:-.03em}
+.local{border-radius:12px!important}
+.local .big{font-weight:700!important;font-size:15px!important;color:var(--muted)!important;letter-spacing:.04em}
+.zonas-grid{background:#fff!important;border:2px dashed #cdd6ea;border-radius:14px!important}
+.emergency{border-radius:12px;background:#fff4da!important}
+.emergency .nums span.hot{background:#b42318!important}
+.perks{background:var(--ink);border:0}
+.perks div,.perks b{color:#fff}.perks small{color:#b9c6e8!important}.perks svg{color:#f5b300!important}
+.perks div + div{border-left-color:#ffffff22!important}
+.perks div:hover svg{animation:none!important}
+.foot{border-top:0}
 .aviso{position:relative;z-index:16;padding:11px max(16px,env(safe-area-inset-right,0px)) 11px max(16px,env(safe-area-inset-left,0px));text-align:center;font-size:14px;font-weight:600;background:var(--ink);color:#fff}
 .aviso.alerta{background:#b42318}.aviso.ok{background:#127a3e}
 .foot a.staff{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:13.5px;color:var(--muted)}
@@ -607,8 +640,8 @@ section.band#seguridad{padding-top:56px}
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <span class="eyebrow">Gas licuado · Región Metropolitana</span>
-      <h1>Gas a domicilio <em><?= $desc ? 'rápido y con descuento' : 'rápido y seguro' ?></em></h1>
-      <p class="lead">Cilindros de 5, 11, 15 y 45 kg. Pide en 1 minuto y te lo llevamos a tu casa, o retíralo en nuestro local con precio especial.</p>
+      <h1>¿Se te acabó el gas? <em class="trazo">Te lo llevamos.</em></h1>
+      <p class="lead">Escríbenos por WhatsApp o llámanos y te dejamos el cilindro en la puerta. Si pasas por el local en <?= e($L['direccion']) ?>, te sale más barato.</p>
       <div class="hero-ctas">
         <button class="btn btn-primary js-order" type="button">Hacer pedido <span aria-hidden="true">→</span></button>
         <a class="btn btn-soft wa js-wa" href="#contacto"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.5 3.9 1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp</a>
@@ -646,8 +679,8 @@ section.band#seguridad{padding-top:56px}
         <div class="prices-head">
           <div class="ph-copy">
             <span class="eyebrow">Formatos y precios</span>
-            <h2>El cilindro justo para <em>tu casa o negocio</em></h2>
-            <p>Aceptamos cilindros de cualquier color (naranjo, blanco o amarillo).<?= $desc ? ' Precios con descuento escaneando el QR.' : '' ?></p>
+            <h2>Precios de hoy</h2>
+            <p>Recibimos cilindros de cualquier color: naranjo, blanco o amarillo.<?= $desc ? ' Precio con descuento escaneando el QR.' : '' ?></p>
           </div>
           <div class="seg" role="group" aria-label="Tipo de entrega">
             <button type="button" class="on" data-seg="domicilio" aria-pressed="true">A domicilio</button>
@@ -676,8 +709,8 @@ section.band#seguridad{padding-top:56px}
     <div class="wrap">
       <div class="sec-head reveal">
         <span class="eyebrow">Locales</span>
-        <h2>Dos puntos de venta <em>para atenderte</em></h2>
-        <p>Visítanos y aprovecha el precio especial comprando en el local.</p>
+        <h2>Dónde estamos</h2>
+        <p>Pasa a buscar tu cilindro y paga menos que a domicilio.</p>
       </div>
       <div class="locales">
         <article class="local reveal"><span class="big">01</span><div><?php if ($fl = gj_foto_url($c, 'local')): ?><img class="local-foto" src="<?= e($fl) ?>" alt="Fachada de <?= e($L['nombre']) ?>" loading="lazy"><?php endif; ?><h3><?= e($L['nombre']) ?></h3>
@@ -700,7 +733,7 @@ section.band#seguridad{padding-top:56px}
     <div class="wrap"><div class="zonas-grid">
       <div class="sec-head reveal">
         <span class="eyebrow">Zonas de reparto</span>
-        <h2><?= e($c['reparto']['titulo']) ?> <em><?= e($c['reparto']['destacado']) ?></em></h2>
+        <h2><?= e($c['reparto']['titulo']) ?><?php if (trim($c['reparto']['destacado']) !== ''): ?> <em><?= e($c['reparto']['destacado']) ?></em><?php endif; ?></h2>
         <p><?= e($c['reparto']['texto']) ?></p>
         <div class="zonas-cta">
           <span>¿Estás más lejos?</span>
@@ -714,8 +747,8 @@ section.band#seguridad{padding-top:56px}
     <div class="wrap safety">
       <div class="sec-head reveal">
         <span class="eyebrow">Seguridad</span>
-        <h2>Usa tu gas con <em>tranquilidad</em></h2>
-        <p>Consejos simples que cuidan a tu familia.</p>
+        <h2>Para usar tu gas tranquilo</h2>
+        <p>Cuatro cosas que conviene revisar en la casa.</p>
         <div class="emergency">
           <b class="q">¿Siente olor a gas?</b>
           <p>Cierra la llave del cilindro. Si la válvula sigue soltando gas, coloca un paño mojado encima de ella. Abre puertas y ventanas, no prendas luces ni fósforos y llama al Fono Emergencia o a Bomberos.</p>
@@ -1125,7 +1158,7 @@ function gjEstado(){
     const h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")"; pend = false; }); }, {passive:true});
   // Onda al tocar botones
   document.addEventListener("pointerdown", e => {
-    const b = e.target.closest(".btn,.pbtn,.chip,.mb-order,.mb-wa"); if (!b || quieto) return;
+    const b = null; if (!b) return;
     const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height), o = document.createElement("span");
     o.className = "ripple"; o.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s/2}px;top:${e.clientY - r.top - s/2}px`;
     b.appendChild(o); setTimeout(() => o.remove(), 650);
@@ -1166,14 +1199,14 @@ function gjEstado(){
   }));
   const ver = el => {
     el.classList.add("a-on");
-    el.querySelectorAll(".pamt .pv").forEach(v => setTimeout(() => contar(v), 250));
+    
   };
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { ver(en.target); io.unobserve(en.target); } }), {rootMargin:"0px 0px -8% 0px", threshold:.12});
     items.forEach(el => io.observe(el));
   } else items.forEach(ver);
   setTimeout(() => items.forEach(el => el.classList.add("a-on")), 4000); // red de seguridad
-  const tag = document.querySelector(".price-tag b"); if (tag) setTimeout(() => contar(tag), 700);
+  
 })();
 </script>
 </body>

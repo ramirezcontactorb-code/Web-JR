@@ -38,9 +38,9 @@ return [
     'nota' => 'Precios sujetos a cambios según la fecha; consulta por teléfono o WhatsApp.',
   ],
   'reparto' => [
-    'titulo'    => 'Reparto en Santiago, Estación Central',
-    'destacado' => 'y comunas cercanas',
-    'texto'     => 'Despachamos gas licuado a domicilio cerca de nuestro local en Luis Infante Cerda 6258.',
+    'titulo'    => '¿Hasta dónde llegamos?',
+    'destacado' => '',
+    'texto'     => 'Repartimos en Santiago, Estación Central y las comunas cercanas al local. Si estás más lejos, pregúntanos igual.',
     'resumen'   => 'Santiago, Estación Central y alrededores',
     'comunas'   => ['Santiago','Estación Central','Quinta Normal','Recoleta','Independencia','Conchalí','Providencia','Ñuñoa','Cerrillos','Padre Hurtado','Peñaflor','Pedro Aguirre Cerda'],
   ],

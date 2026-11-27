@@ -17,10 +17,14 @@ La configuración **NO** se guarda en public_html. El panel crea sola una carpet
 ```
 Así un deploy desde GitHub nunca borra precios, usuarios ni pedidos.
 
-## Primer ingreso (prueba)
-- Entra a `tudominio.cl/admin`
-- Usuario: `admin` · Contraseña: `gasjr2026`
-- **Cámbiala al tiro** en *Usuarios → Cambiar mi contraseña*.
+## Crear el administrador (una sola vez)
+En este repositorio **no hay usuarios ni contraseñas**. El administrador se crea en Hostinger con `instalar.php`, que **no se sube a GitHub**:
+1. Sube `instalar.php` a `public_html` con el Administrador de archivos de Hostinger.
+2. Abre `tudominio.cl/instalar.php`, revisa que todo esté en verde y crea tu usuario y contraseña.
+3. El instalador se borra solo. Si ya existe un administrador, no hace nada.
+
+El usuario queda guardado (cifrado) en `gasjr-data/usuarios.php`, fuera de public_html y fuera de GitHub.
+Para agregar más personas o cambiar contraseñas usa *Usuarios* dentro del panel.
 
 ## Qué se puede editar en el panel
 - **Pedidos**: los que hacen los clientes con el asistente. Estados (nuevo, confirmado, en camino, entregado, cancelado), notas internas, búsqueda y descarga a Excel (CSV).
@@ -39,9 +43,10 @@ Así un deploy desde GitHub nunca borra precios, usuarios ni pedidos.
 1. Sube el contenido de esta carpeta a GitHub (o directo a `public_html`).
 2. Hostinger → Avanzado → Git → repositorio, rama `main`, carpeta vacía (public_html) → Deploy.
 3. **Borra el `index.html` antiguo** de public_html si existe.
-4. Entra a `tudominio.cl/admin`. Si aparece “Falta la carpeta de datos”, crea `gasjr-data` junto a public_html (no adentro) con permisos 755.
+4. Sube `instalar.php` y crea el administrador (ver arriba).
+5. Entra a `tudominio.cl/admin`. Si aparece “Falta la carpeta de datos”, crea `gasjr-data` junto a public_html (no adentro) con permisos 755.
 
 Requisitos: PHP 8.1 o superior (Hostinger trae 8.x por defecto).
 
 ## Seguridad incluida
-Contraseñas cifradas (bcrypt), bloqueo de 15 min tras 5 intentos fallidos, protección CSRF, sesión que expira tras 2 h sin uso, límite de pedidos por dispositivo, datos fuera de la carpeta pública y `inc/` bloqueado.
+Sin credenciales en el código, contraseñas cifradas (bcrypt), bloqueo de 15 min tras 5 intentos fallidos, protección CSRF, sesión que expira tras 2 h sin uso, límite de pedidos por dispositivo, datos fuera de la carpeta pública y `inc/` bloqueado.

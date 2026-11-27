@@ -9,7 +9,8 @@ header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
 
 $errorFatal = null;
-try { gj_ensure_data(); gj_users(); } catch (Throwable $ex) { $errorFatal = $ex->getMessage(); }
+try { gj_ensure_data(); } catch (Throwable $ex) { $errorFatal = $ex->getMessage(); }
+$sinAdmin = !$errorFatal && !gj_hay_admin();
 gj_session();
 
 $SECCIONES = [
@@ -36,7 +37,7 @@ function icon(string $p, int $s = 18): string { return '<svg width="' . $s . '" 
 
 /* ---------------- Acceso ---------------- */
 $accion = $_POST['accion'] ?? '';
-if ($accion === 'login' && !$errorFatal) {
+if ($accion === 'login' && !$errorFatal && !$sinAdmin) {
     if (!gj_check_csrf()) { flash('La sesión expiró. Intenta de nuevo.', 'error'); ir('login'); }
     if ($w = gj_blocked()) { flash('Demasiados intentos. Espera ' . ceil($w / 60) . ' minutos.', 'error'); ir('login'); }
     if (gj_login(post('usuario', 40), (string)($_POST['clave'] ?? ''))) ir('inicio');
@@ -44,7 +45,7 @@ if ($accion === 'login' && !$errorFatal) {
 }
 if (($_GET['s'] ?? '') === 'salir') { $u = gj_user(); if ($u) gj_log($u['usuario'], 'Cerró sesión'); gj_logout(); gj_session(); flash('Sesión cerrada.'); ir('login'); }
 
-$yo = $errorFatal ? null : gj_user();
+$yo = ($errorFatal || $sinAdmin) ? null : gj_user();
 $seccion = $_GET['s'] ?? 'inicio';
 if (!$yo) $seccion = 'login';
 elseif (!isset($SECCIONES[$seccion])) $seccion = 'inicio';
@@ -121,7 +122,7 @@ if ($yo && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 elseif (isset($users[$u])) $err[] = 'Ese usuario ya existe.';
                 if (mb_strlen($cl) < 8) $err[] = 'La contraseña debe tener al menos 8 caracteres.';
                 if ($err) break;
-                $users[$u] = ['nombre' => post('nombre', 60) ?: $u, 'hash' => password_hash($cl, PASSWORD_DEFAULT), 'rol' => ($_POST['rol'] ?? '') === 'admin' ? 'admin' : 'personal', 'prueba' => false, 'creado' => date('Y-m-d H:i')];
+                $users[$u] = ['nombre' => post('nombre', 60) ?: $u, 'hash' => password_hash($cl, PASSWORD_DEFAULT), 'rol' => ($_POST['rol'] ?? '') === 'admin' ? 'admin' : 'personal', 'creado' => date('Y-m-d H:i')];
                 gj_save_users($users); gj_log($quien, "Creó usuario $u"); flash("Usuario $u creado."); ir('usuarios');
             case 'usuario_borrar':
                 $u = post('u', 30); $users = gj_users();
@@ -136,9 +137,8 @@ if ($yo && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!password_verify((string)($_POST['actual'] ?? ''), $me['hash'])) $err[] = 'La contraseña actual no es correcta.';
                 elseif (mb_strlen($nueva) < 8) $err[] = 'La nueva contraseña debe tener al menos 8 caracteres.';
                 elseif ($nueva !== ($_POST['repetir'] ?? '')) $err[] = 'Las contraseñas nuevas no coinciden.';
-                elseif ($nueva === GJ_CLAVE_PRUEBA) $err[] = 'Elige una contraseña distinta a la de prueba.';
                 if ($err) break;
-                $users[$quien]['hash'] = password_hash($nueva, PASSWORD_DEFAULT); $users[$quien]['prueba'] = false;
+                $users[$quien]['hash'] = password_hash($nueva, PASSWORD_DEFAULT);
                 gj_save_users($users); gj_log($quien, 'Cambió su contraseña'); flash('Contraseña cambiada.'); ir('usuarios');
             case 'restaurar':
                 $f = basename((string)($_POST['archivo'] ?? ''));
@@ -156,8 +156,6 @@ $flash = $_SESSION['flash'] ?? null; unset($_SESSION['flash']);
 $c = $errorFatal ? gj_merge(gj_defaults(), []) : gj_config();
 $pedidos = ($yo && in_array($seccion, ['inicio', 'pedidos'], true)) ? array_reverse(gj_pedidos()) : [];
 $users = $yo ? gj_users() : [];
-$conClavePrueba = $yo && !empty($users[$yo['usuario']]['prueba']);
-$hayClavePrueba = !$errorFatal && (gj_users()[GJ_USUARIO_PRUEBA]['prueba'] ?? false);
 
 function campo(string $label, string $name, $val, string $extra = '', string $ayuda = '', string $type = 'text'): string {
     return '<label class="f"><span>' . e($label) . '</span><input type="' . $type . '" name="' . e($name) . '" id="f-' . e(str_replace(['[', ']'], '-', $name)) . '" value="' . e($val ?? '') . '" ' . $extra . '>' . ($ayuda ? '<small>' . e($ayuda) . '</small>' : '') . '</label>';
@@ -183,6 +181,17 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
   <p class="muted">En el Administrador de archivos de Hostinger crea la carpeta <code>gasjr-data</code> al mismo nivel que <code>public_html</code> (no adentro) y dale permisos de escritura (755). Luego recarga esta página.</p>
   <p class="muted">Ruta esperada: <code><?= e(GASJR_DATA) ?></code></p>
 </div></main>
+<?php elseif ($sinAdmin): ?>
+<main class="login"><div class="card"><div class="brand"><?= $MARK ?><b>Gas<i>JR</i></b></div>
+  <h1>Falta crear el administrador</h1>
+  <p class="muted">El panel está instalado, pero todavía no hay ningún usuario.</p>
+  <ol class="muted steps">
+    <li>Sube el archivo <code>instalar.php</code> a la carpeta <code>public_html</code> con el Administrador de archivos de Hostinger.</li>
+    <li>Abre <code>tudominio.cl/instalar.php</code> y crea tu usuario y contraseña.</li>
+    <li>El instalador se borra solo al terminar.</li>
+  </ol>
+  <a class="back" href="../">← Volver a la página</a>
+</div></main>
 <?php elseif (!$yo): ?>
 <main class="login">
   <form class="card" method="post" action="?s=login" autocomplete="on">
@@ -194,9 +203,6 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
     <label class="f"><span>Usuario</span><input name="usuario" id="usuario" autocomplete="username" required autofocus></label>
     <label class="f"><span>Contraseña</span><input name="clave" id="clave" type="password" autocomplete="current-password" required></label>
     <button class="btn wide" type="submit">Iniciar sesión</button>
-    <?php if ($hayClavePrueba): ?>
-      <div class="test"><b>Acceso de prueba</b><span>Usuario <code><?= e(GJ_USUARIO_PRUEBA) ?></code> &nbsp;·&nbsp; Contraseña <code><?= e(GJ_CLAVE_PRUEBA) ?></code></span><small>Este aviso desaparece cuando cambies la contraseña en Usuarios.</small></div>
-    <?php endif; ?>
     <a class="back" href="../">← Volver a la página</a>
   </form>
 </main>
@@ -217,7 +223,6 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
     <a class="btn ghost" href="../" target="_blank" rel="noopener"><?= icon('<path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>', 16) ?>Ver página</a>
   </header>
   <?php if ($flash): ?><p class="msg <?= e($flash[1]) ?>" role="status"><?= e($flash[0]) ?></p><?php endif; ?>
-  <?php if ($conClavePrueba): ?><p class="msg warn">Estás usando la contraseña de prueba. <a href="?s=usuarios">Cámbiala aquí</a> antes de publicar la página.</p><?php endif; ?>
 
 <?php switch ($seccion): case 'inicio':
   $hoy = date('Y-m-d'); $deHoy = array_filter($pedidos, fn($p) => str_starts_with($p['fecha'], $hoy));
@@ -421,7 +426,7 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
     <section class="card">
       <div class="card-h"><h2>Usuarios con acceso</h2></div>
       <ul class="users"><?php foreach ($users as $un => $u): ?>
-        <li><div><b><?= e($u['nombre']) ?></b><small><?= e($un) ?> · <?= $u['rol'] === 'admin' ? 'Administrador' : 'Personal' ?><?= !empty($u['prueba']) ? ' · <em>contraseña de prueba</em>' : '' ?></small></div>
+        <li><div><b><?= e($u['nombre']) ?></b><small><?= e($un) ?> · <?= $u['rol'] === 'admin' ? 'Administrador' : 'Personal' ?></small></div>
         <?php if ($un !== $yo['usuario'] && $yo['rol'] === 'admin'): ?><form method="post" onsubmit="return confirmarForm(this,'¿Eliminar al usuario <?= e($un) ?>?')"><?= gj_csrf_field() ?><input type="hidden" name="accion" value="usuario_borrar"><input type="hidden" name="u" value="<?= e($un) ?>"><button class="icon-btn" aria-label="Eliminar usuario"><?= icon('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', 16) ?></button></form><?php endif; ?></li>
       <?php endforeach; ?></ul>
       <?php if ($yo['rol'] === 'admin'): ?>

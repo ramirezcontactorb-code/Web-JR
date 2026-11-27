@@ -10,8 +10,6 @@ if (!defined('GASJR_DATA')) {
     $envData = getenv('GASJR_DATA');
     define('GASJR_DATA', $envData ? rtrim($envData, '/') : dirname(__DIR__, 2) . '/gasjr-data');
 }
-const GJ_USUARIO_PRUEBA = 'admin';
-const GJ_CLAVE_PRUEBA   = 'gasjr2026';
 const GJ_KG             = ['5', '11', '15', '45'];
 const GJ_ESTADOS        = ['nuevo' => 'Nuevo', 'confirmado' => 'Confirmado', 'en_camino' => 'En camino', 'entregado' => 'Entregado', 'cancelado' => 'Cancelado'];
 
@@ -100,14 +98,10 @@ function gj_ip(): string { return substr((string)($_SERVER['REMOTE_ADDR'] ?? 'cl
 
 /* ---------- Usuarios ---------- */
 function gj_users(): array {
-    $f = GASJR_DATA . '/usuarios.php';
-    $u = gj_read_php($f);
-    if (!$u) {
-        $u = [GJ_USUARIO_PRUEBA => ['nombre' => 'Administrador', 'hash' => password_hash(GJ_CLAVE_PRUEBA, PASSWORD_DEFAULT), 'rol' => 'admin', 'prueba' => true, 'creado' => date('Y-m-d H:i')]];
-        gj_write_php($f, $u);
-    }
-    return $u;
+    // Los usuarios se crean con instalar.php (no está en GitHub). Aquí nunca hay claves por defecto.
+    return gj_read_php(GASJR_DATA . '/usuarios.php');
 }
+function gj_hay_admin(): bool { foreach (gj_users() as $u) if (($u['rol'] ?? '') === 'admin') return true; return false; }
 function gj_save_users(array $u): void { gj_write_php(GASJR_DATA . '/usuarios.php', $u); }
 
 /* ---------- Sesión y seguridad ---------- */

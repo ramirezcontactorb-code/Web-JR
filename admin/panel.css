@@ -196,3 +196,4 @@ input:hover,select:hover,textarea:hover{border-color:#c5cee2}
   .topbar .btn.ghost{padding:10px 12px;font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14.5px}

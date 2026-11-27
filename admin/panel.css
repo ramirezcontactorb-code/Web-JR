@@ -199,3 +199,30 @@ input:hover,select:hover,textarea:hover{border-color:#c5cee2}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14.5px}
 .pill.on{background:var(--ok-bg);color:var(--ok)}.pill.off{background:#eef0f4;color:#6b7280}
 .dsw{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:14px;background:var(--soft)}
+/* Fotos */
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.foto{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;min-width:0}
+.fprev{height:170px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fprev img{display:block;width:100%;height:100%;min-height:0;object-fit:cover}
+.fprev.cil img{object-fit:contain;padding:10px}
+.fprev span{color:var(--muted);font-size:13px}
+.finfo{display:flex;flex-direction:column;gap:2px}.finfo b{font-size:14.5px}.finfo small{font-size:12.5px}
+.fup{margin:0}
+.filebtn{position:relative;width:100%;cursor:pointer}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.filebtn:focus-within{outline:2px solid var(--brand-2);outline-offset:2px}
+.linkbtn{border:0;background:none;color:var(--err);font:600 13px var(--f);cursor:pointer;padding:0;align-self:flex-start}
+/* Reportes */
+.chips.per{margin-bottom:18px}
+.vbars{display:flex;align-items:flex-end;gap:3px;height:220px;padding-top:18px;overflow-x:auto}
+.vb{flex:1 1 0;min-width:10px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;position:relative}
+.vb i{display:block;width:100%;max-width:34px;min-height:2px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--brand-2),var(--brand))}
+.vb .vn{font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.vb small{font-size:11px;color:var(--muted);height:14px;white-space:nowrap}
+.vbars.hrs{height:170px}
+.hbars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.hbars li{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:12px;align-items:center;font-size:14px}
+.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb{height:12px;border-radius:999px;background:var(--soft);overflow:hidden}
+.hb i{display:block;height:100%;border-radius:999px;background:var(--brand)}
+.hv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.hv small{font-weight:500;color:var(--muted)}

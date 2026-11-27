@@ -16,9 +16,11 @@ gj_session();
 $SECCIONES = [
     'inicio'    => ['Resumen', '<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
     'pedidos'   => ['Pedidos', '<path d="M6 2h12l2 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"/><path d="M4 6h16M9 11h6M9 15h6"/>'],
+    'reportes'  => ['Reportes', '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'],
     'precios'   => ['Precios', '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'],
     'contacto'  => ['Contacto', '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>'],
     'locales'   => ['Locales y horario', '<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>'],
+    'fotos'     => ['Fotos', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/>'],
     'reparto'   => ['Reparto', '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'],
     'pagos'     => ['Medios de pago', '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'],
     'redes'     => ['Redes sociales', '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'],
@@ -52,6 +54,7 @@ elseif (!isset($SECCIONES[$seccion])) $seccion = 'inicio';
 
 /* ---------------- Guardar cambios ---------------- */
 if ($yo && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!$_POST && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) { flash('El archivo es demasiado pesado para el servidor. Usa una foto de menos de 8 MB.', 'error'); ir($seccion); }
     if (!gj_check_csrf()) { flash('La sesión expiró. Vuelve a intentarlo.', 'error'); ir($seccion); }
     $c = gj_config(); $quien = $yo['usuario']; $err = [];
     try {
@@ -79,7 +82,15 @@ if ($yo && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $c['local2'] = ['activo' => isset($_POST['l2_activo']), 'nombre' => post('l2_nombre', 60), 'direccion' => post('l2_direccion', 120), 'comuna' => post('l2_comuna', 60),
                                 'titulo_pronto' => post('l2_titulo', 80), 'texto_pronto' => post('l2_texto', 240)];
                 if ($c['local2']['activo'] && $c['local2']['direccion'] === '') { $err[] = 'Para mostrar el segundo local necesitas escribir su dirección.'; break; }
-                $c['horario'] = ['semana_dias' => post('h_sd', 40), 'semana_horas' => post('h_sh', 40), 'domingo_dias' => post('h_dd', 40), 'domingo_horas' => post('h_dh', 40)];
+                $fer = [];
+                foreach (preg_split('/[\r\n,;]+/', (string)($_POST['feriados'] ?? '')) as $l) {
+                    $l = trim($l); if ($l === '') continue;
+                    $d = DateTime::createFromFormat('!Y-m-d', $l) ?: DateTime::createFromFormat('!d-m-Y', $l) ?: DateTime::createFromFormat('!d/m/Y', $l);
+                    if ($d) $fer[] = $d->format('Y-m-d'); else $err[] = "Fecha no válida: $l (usa 18-09-2027).";
+                }
+                if ($err) break;
+                sort($fer);
+                $c['horario'] = ['semana_dias' => post('h_sd', 40), 'semana_horas' => post('h_sh', 40), 'domingo_dias' => post('h_dd', 40), 'domingo_horas' => post('h_dh', 40), 'feriados' => array_values(array_unique($fer))];
                 gj_save_config($c, $quien, 'Actualizó locales y horario'); flash('Locales y horario guardados.'); ir('locales');
             case 'reparto':
                 $com = array_values(array_unique(array_filter(array_map(fn($l) => mb_substr(trim($l), 0, 40), preg_split('/\r?\n|,/', (string)($_POST['comunas'] ?? ''))))));
@@ -102,7 +113,24 @@ if ($yo && $_SERVER['REQUEST_METHOD'] === 'POST') {
             case 'seo':
                 $c['seo'] = ['titulo' => post('titulo', 70) ?: 'Gas JR', 'descripcion' => post('descripcion', 170)];
                 $c['pedidos']['registrar'] = isset($_POST['registrar']);
+                $c['pedidos']['meses_guardado'] = in_array((int)($_POST['meses'] ?? 12), [3, 6, 12, 24], true) ? (int)$_POST['meses'] : 12;
                 gj_save_config($c, $quien, 'Actualizó SEO y ajustes'); flash('Ajustes guardados.'); ir('seo');
+            case 'foto_subir':
+                $slot = (string)($_POST['slot'] ?? '');
+                $fl = $_FILES['foto'] ?? null;
+                if (!isset(GJ_FOTOS[$slot])) { $err[] = 'Espacio de foto no válido.'; break; }
+                if (!$fl || $fl['error'] === UPLOAD_ERR_NO_FILE) { $err[] = 'Elige una foto primero.'; break; }
+                if ($fl['error'] === UPLOAD_ERR_INI_SIZE || $fl['error'] === UPLOAD_ERR_FORM_SIZE || $fl['size'] > 8 * 1024 * 1024) { $err[] = 'La foto pesa más de 8 MB. Envíala por WhatsApp a tu computador o redúcela.'; break; }
+                if ($fl['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($fl['tmp_name'])) { $err[] = 'No se pudo subir la foto. Intenta otra vez.'; break; }
+                $nombre = gj_procesar_foto($fl['tmp_name'], $slot);
+                $c['fotos'][$slot] = ['archivo' => $nombre, 'v' => time()];
+                gj_save_config($c, $quien, 'Subió foto: ' . GJ_FOTOS[$slot]); flash('Foto guardada: ' . GJ_FOTOS[$slot] . '.'); ir('fotos');
+            case 'foto_borrar':
+                $slot = (string)($_POST['slot'] ?? '');
+                if (!isset(GJ_FOTOS[$slot], $c['fotos'][$slot])) break;
+                @unlink(GASJR_DATA . '/fotos/' . basename($c['fotos'][$slot]['archivo']));
+                unset($c['fotos'][$slot]);
+                gj_save_config($c, $quien, 'Quitó foto: ' . GJ_FOTOS[$slot]); flash('Foto quitada. Se vuelve a usar la imagen original.'); ir('fotos');
             case 'pedido_estado':
                 $id = post('id', 20); $est = (string)($_POST['estado'] ?? '');
                 if (!isset(GJ_ESTADOS[$est])) break;
@@ -352,6 +380,8 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
         <?= campo('Días (semana)', 'h_sd', $H['semana_dias'], 'maxlength="40"') ?><?= campo('Horas', 'h_sh', $H['semana_horas'], 'maxlength="40"', 'Ej: 9:00 a 19:30') ?>
         <?= campo('Días (fin de semana)', 'h_dd', $H['domingo_dias'], 'maxlength="40"') ?><?= campo('Horas', 'h_dh', $H['domingo_horas'], 'maxlength="40"', 'Ej: 10:00 a 15:00 o Cerrado') ?>
       </div>
+      <p class="muted small">Escribe las horas como <b>9:00 a 19:30</b>. Así la página muestra sola “Abierto ahora” o “Cerrado · abrimos mañana a las 9:00”, y el asistente avisa si piden fuera de horario. El primer horario es de lunes a sábado; el segundo, de domingos y feriados.</p>
+      <label class="f"><span>Feriados (usan el horario de domingo)</span><textarea name="feriados" id="feriados" rows="4" placeholder="18-09-2027&#10;19-09-2027"><?= e(implode("\n", array_map(fn($d) => date('d-m-Y', strtotime($d)), $H['feriados'] ?? []))) ?></textarea><small>Una fecha por línea, por ejemplo 25-12-2026.</small></label>
     </section>
     <section class="card"><div class="card-h"><h2>Segundo local</h2></div>
       <label class="switch"><input type="checkbox" name="l2_activo" id="l2_activo" <?= $L2['activo'] ? 'checked' : '' ?>><span></span><b>Mostrar el segundo local con su dirección</b></label>
@@ -418,6 +448,7 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
     <div class="gprev"><small>Vista previa</small><b><?= e($S['titulo']) ?></b><span><?= e($S['descripcion']) ?></span></div>
     <div class="card-h" style="margin-top:28px"><h2>Ajustes</h2></div>
     <label class="switch"><input type="checkbox" name="registrar" id="registrar" <?= $c['pedidos']['registrar'] ? 'checked' : '' ?>><span></span><b>Guardar en el panel los pedidos hechos con el asistente</b></label>
+    <label class="f" style="max-width:340px"><span>Borrar pedidos automáticamente después de</span><select name="meses" id="meses"><?php foreach ([3, 6, 12, 24] as $m): ?><option value="<?= $m ?>" <?= (int)$c['pedidos']['meses_guardado'] === $m ? 'selected' : '' ?>><?= $m ?> meses</option><?php endforeach; ?></select><small>Aparece en la política de privacidad. 12 meses es lo recomendado.</small></label>
     <div class="actions"><button class="btn" type="submit">Guardar</button></div>
   </form>
 <?php break; case 'usuarios': ?>
@@ -460,6 +491,95 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
       <?php $log = gj_read_log(40); if (!$log): ?><p class="empty">Sin actividad.</p><?php else: ?><ul class="log"><?php foreach ($log as $l): ?><li><b><?= e($l['u']) ?></b> <?= e($l['a']) ?><small><?= e(date('d/m/Y H:i', strtotime($l['t']))) ?></small></li><?php endforeach; ?></ul><?php endif; ?>
     </section>
   </div>
+<?php break; case 'fotos': ?>
+  <section class="card">
+    <div class="card-h"><h2>Fotos de la página</h2></div>
+    <p class="muted">Sube fotos propias para reemplazar las imágenes actuales. Se ajustan solas de tamaño y se guardan fuera de public_html, así que no se pierden al actualizar desde GitHub. Formatos: JPG, PNG o WebP de hasta 8 MB.</p>
+    <div class="fotos">
+    <?php foreach (GJ_FOTOS as $slot => $titulo):
+      $url = gj_foto_url($c, $slot);
+      $esCil = str_starts_with($slot, 'cil');
+      $prev = $url ? '../' . $url : ($esCil ? '../img/cil-' . substr($slot, 3) . '.webp' : null);
+      $ayuda = $esCil ? 'De frente, con fondo blanco o transparente y el cilindro completo.' : ($slot === 'local' ? 'Fachada del local con el letrero, foto horizontal.' : 'Se muestra cuando el segundo local está activo.'); ?>
+      <article class="foto">
+        <div class="fprev <?= $esCil ? 'cil' : '' ?>"><?php if ($prev): ?><img src="<?= e($prev) ?>" alt="<?= e($titulo) ?>" loading="lazy"><?php else: ?><span>Sin foto</span><?php endif; ?></div>
+        <div class="finfo"><b><?= e($titulo) ?></b><small><?= $url ? 'Foto propia · subida el ' . e(date('d/m/Y', (int)$c['fotos'][$slot]['v'])) : ($esCil ? 'Usando la imagen original' : 'Sin foto (no se muestra)') ?></small><small class="muted"><?= e($ayuda) ?></small></div>
+        <form method="post" enctype="multipart/form-data" class="fup"><?= gj_csrf_field() ?><input type="hidden" name="accion" value="foto_subir"><input type="hidden" name="slot" value="<?= e($slot) ?>">
+          <label class="btn ghost sm filebtn"><input type="file" name="foto" id="foto-<?= e($slot) ?>" accept="image/jpeg,image/png,image/webp" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()"><?= $url ? 'Cambiar foto' : 'Subir foto' ?></label>
+        </form>
+        <?php if ($url): ?><form method="post" onsubmit="return confirmarForm(this,'¿Quitar esta foto?')"><?= gj_csrf_field() ?><input type="hidden" name="accion" value="foto_borrar"><input type="hidden" name="slot" value="<?= e($slot) ?>"><button class="linkbtn">Quitar</button></form><?php endif; ?>
+      </article>
+    <?php endforeach; ?>
+    </div>
+  </section>
+<?php break; case 'reportes':
+  $todos = gj_pedidos();
+  $per = $_GET['r'] ?? '30';
+  $hoyD = new DateTimeImmutable('today');
+  [$desde, $hasta, $etq] = match ($per) {
+      '7'      => [$hoyD->modify('-6 days'), $hoyD, 'Últimos 7 días'],
+      'mes'    => [$hoyD->modify('first day of this month'), $hoyD, 'Este mes'],
+      'mesant' => [$hoyD->modify('first day of last month'), $hoyD->modify('last day of last month'), 'Mes pasado'],
+      'anio'   => [$hoyD->modify('first day of january this year'), $hoyD, 'Este año'],
+      default  => [$hoyD->modify('-29 days'), $hoyD, 'Últimos 30 días'],
+  };
+  $d0 = $desde->format('Y-m-d'); $d1 = $hasta->format('Y-m-d') . ' 23:59:59';
+  $enPer = array_values(array_filter($todos, fn($p) => $p['fecha'] >= $d0 && $p['fecha'] <= $d1));
+  $validos = array_values(array_filter($enPer, fn($p) => $p['estado'] !== 'cancelado'));
+  $cancel = count($enPer) - count($validos);
+  $entreg = count(array_filter($enPer, fn($p) => $p['estado'] === 'entregado'));
+  $venta = array_sum(array_column($validos, 'total'));
+  $porKg = array_fill_keys(GJ_KG, 0); foreach ($validos as $p) foreach ($p['items'] as $k => $q) $porKg[(string)$k] = ($porKg[(string)$k] ?? 0) + $q;
+  $cil = array_sum($porKg);
+  $conTotal = array_filter($validos, fn($p) => $p['total'] > 0);
+  $ticket = $conTotal ? (int)round(array_sum(array_column($conTotal, 'total')) / count($conTotal)) : 0;
+  // Serie: por día (o por mes si es el año)
+  $serie = [];
+  if ($per === 'anio') { for ($m = 1; $m <= (int)$hasta->format('n'); $m++) $serie[sprintf('%s-%02d', $hasta->format('Y'), $m)] = ['n' => 0, 'v' => 0]; $clave = fn($f) => substr($f, 0, 7); }
+  else { for ($d = $desde; $d <= $hasta; $d = $d->modify('+1 day')) $serie[$d->format('Y-m-d')] = ['n' => 0, 'v' => 0]; $clave = fn($f) => substr($f, 0, 10); }
+  foreach ($validos as $p) { $k = $clave($p['fecha']); if (isset($serie[$k])) { $serie[$k]['n']++; $serie[$k]['v'] += $p['total']; } }
+  $maxN = max(1, ...array_column($serie, 'n'));
+  $cuenta = function (array $l, callable $fn): array { $o = []; foreach ($l as $p) { $k = $fn($p); if ($k === '' || $k === null) continue; $o[$k] = ($o[$k] ?? 0) + 1; } arsort($o); return $o; };
+  $comunas = array_slice($cuenta(array_filter($validos, fn($p) => $p['modo'] === 'domicilio'), fn($p) => $p['comuna'] ?: 'Sin comuna'), 0, 8, true);
+  $pagos = $cuenta($validos, fn($p) => $p['pago'] ?: 'Sin dato');
+  $modos = $cuenta($validos, fn($p) => $p['modo'] === 'local' ? 'Retiro en local' : 'A domicilio');
+  $horas = array_fill(0, 24, 0); foreach ($validos as $p) $horas[(int)substr($p['fecha'], 11, 2)]++;
+  $maxH = max(1, ...$horas);
+  $barras = function (array $datos, string $suf = '') { $mx = max(1, ...array_values($datos ?: [0])); $tot = max(1, array_sum($datos));
+      $h = '<ul class="hbars">'; foreach ($datos as $k => $v) $h .= '<li><span class="hl">' . e($k) . '</span><span class="hb"><i style="width:' . round($v / $mx * 100, 1) . '%"></i></span><span class="hv">' . $v . $suf . ' <small>' . round($v / $tot * 100) . '%</small></span></li>';
+      return $h . '</ul>'; };
+  $mesesN = ['', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']; ?>
+  <div class="chips per"><?php foreach (['7' => '7 días', '30' => '30 días', 'mes' => 'Este mes', 'mesant' => 'Mes pasado', 'anio' => 'Este año'] as $k => $t): ?><a class="<?= $per === (string)$k || ($k === '30' && !in_array($per, ['7', 'mes', 'mesant', 'anio'], true)) ? 'on' : '' ?>" href="?s=reportes&r=<?= $k ?>"><?= e($t) ?></a><?php endforeach; ?></div>
+  <section class="kpis">
+    <div class="kpi hot"><small>Venta estimada</small><b><?= e(gj_clp($venta)) ?></b><span><?= e($etq) ?></span></div>
+    <div class="kpi"><small>Pedidos</small><b><?= count($validos) ?></b><span><?= $entreg ?> entregados · <?= $cancel ?> cancelados</span></div>
+    <div class="kpi"><small>Cilindros</small><b><?= $cil ?></b><span><?= $d0 === $hasta->format('Y-m-d') ? 'hoy' : e($desde->format('d/m') . ' al ' . $hasta->format('d/m')) ?></span></div>
+    <div class="kpi"><small>Ticket promedio</small><b><?= e(gj_clp($ticket)) ?></b><span>por pedido</span></div>
+  </section>
+  <?php if (!$enPer): ?><section class="card"><p class="empty">No hay pedidos en este periodo. Los reportes se arman con los pedidos que llegan desde el asistente de la página.</p></section><?php else: ?>
+  <section class="card">
+    <div class="card-h"><h2><?= $per === 'anio' ? 'Pedidos por mes' : 'Pedidos por día' ?></h2><span class="muted small">Sin cancelados</span></div>
+    <div class="vbars" role="img" aria-label="Pedidos por <?= $per === 'anio' ? 'mes' : 'día' ?>">
+      <?php $i = 0; $tot = count($serie); foreach ($serie as $k => $v): $i++;
+        $lbl = $per === 'anio' ? $mesesN[(int)substr($k, 5, 2)] : (int)substr($k, 8, 2);
+        $show = $per === 'anio' || $tot <= 10 || $i === 1 || $i === $tot || $i % 5 === 0; ?>
+        <div class="vb" title="<?= e(($per === 'anio' ? $k : date('d/m', strtotime($k))) . ': ' . $v['n'] . ' pedidos · ' . gj_clp($v['v'])) ?>"><span class="vn"><?= $v['n'] ?: '' ?></span><i style="height:<?= round($v['n'] / $maxN * 100, 1) ?>%"></i><small><?= $show ? e((string)$lbl) : '' ?></small></div>
+      <?php endforeach; ?>
+    </div>
+  </section>
+  <div class="grid2">
+    <section class="card"><div class="card-h"><h2>Cilindros vendidos</h2></div><?= $barras(array_combine(array_map(fn($k) => "$k kg", array_keys($porKg)), array_values($porKg)), ' u.') ?></section>
+    <section class="card"><div class="card-h"><h2>Comunas con más pedidos</h2></div><?= $comunas ? $barras($comunas) : '<p class="empty">Sin pedidos a domicilio.</p>' ?></section>
+    <section class="card"><div class="card-h"><h2>Medios de pago</h2></div><?= $barras($pagos) ?></section>
+    <section class="card"><div class="card-h"><h2>Domicilio o local</h2></div><?= $barras($modos) ?></section>
+  </div>
+  <section class="card" style="margin-top:20px">
+    <div class="card-h"><h2>Horas con más pedidos</h2><span class="muted small">Útil para organizar el reparto</span></div>
+    <div class="vbars hrs" role="img" aria-label="Pedidos por hora del día">
+      <?php foreach ($horas as $hh => $n): ?><div class="vb" title="<?= $hh ?>:00 – <?= $hh ?>:59 · <?= $n ?> pedidos"><span class="vn"><?= $n ?: '' ?></span><i style="height:<?= round($n / $maxH * 100, 1) ?>%"></i><small><?= $hh % 3 === 0 ? $hh . 'h' : '' ?></small></div><?php endforeach; ?>
+    </div>
+  </section>
+  <?php endif; ?>
 <?php break; endswitch; ?>
 </main>
 <div class="scrim" onclick="document.body.classList.remove('open')"></div>

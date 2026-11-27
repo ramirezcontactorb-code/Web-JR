@@ -49,6 +49,8 @@ try {
         $hace1h = date('Y-m-d H:i:s', time() - 3600); $n = 0;
         foreach ($list as $p) if (($p['ip'] ?? '') === $pedido['ip'] && $p['fecha'] >= $hace1h) $n++;
         if ($n >= 15) return false;
+        $limite = date('Y-m-d H:i:s', strtotime('-' . max(1, (int)($GLOBALS['c']['pedidos']['meses_guardado'] ?? 12)) . ' months'));
+        $list = array_values(array_filter($list, fn($p) => ($p['fecha'] ?? '') >= $limite)); // Política de privacidad: se guardan solo por el plazo indicado
         $list[] = $pedido;
         if (count($list) > 3000) $list = array_slice($list, -3000);
         return true;

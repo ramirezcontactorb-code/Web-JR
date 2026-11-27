@@ -11,6 +11,10 @@ if (!defined('GASJR_DATA')) {
     define('GASJR_DATA', $envData ? rtrim($envData, '/') : dirname(__DIR__, 2) . '/gasjr-data');
 }
 const GJ_KG             = ['5', '11', '15', '45'];
+const GJ_FOTOS         = [
+    'cil5' => 'Cilindro 5 kg', 'cil11' => 'Cilindro 11 kg', 'cil15' => 'Cilindro 15 kg', 'cil45' => 'Cilindro 45 kg',
+    'local' => 'Fachada del local principal', 'local2' => 'Fachada del segundo local',
+];
 const GJ_ESTADOS        = ['nuevo' => 'Nuevo', 'confirmado' => 'Confirmado', 'en_camino' => 'En camino', 'entregado' => 'Entregado', 'cancelado' => 'Cancelado'];
 
 date_default_timezone_set('America/Santiago');
@@ -183,6 +187,31 @@ function gj_pedidos_update(callable $fn) {
     return $res;
 }
 
+/* ---------- Horario estructurado ---------- */
+/** Convierte "9:00 a 19:30" en [540, 1170] (minutos). "Cerrado" o texto sin horas → null. */
+function gj_rango(string $t): ?array {
+    if (!preg_match('/(\d{1,2})[:.](\d{2})\s*(?:a|-|–|—|hasta)\s*(\d{1,2})[:.](\d{2})/iu', $t, $m)) return null;
+    $a = (int)$m[1] * 60 + (int)$m[2]; $b = (int)$m[3] * 60 + (int)$m[4];
+    return ($b > $a && $b <= 1440) ? [$a, $b] : null;
+}
+function gj_horario_js(array $c): ?array {
+    $h = $c['horario']; $sem = gj_rango($h['semana_horas']);
+    if (!$sem) return null; // sin un horario legible no se muestra “abierto/cerrado”
+    return ['semana' => $sem, 'domingo' => gj_rango($h['domingo_horas']), 'feriados' => array_values($h['feriados'] ?? [])];
+}
+
+/* ---------- Fotos ---------- */
+function gj_foto_url(array $c, string $slot): ?string {
+    $f = $c['fotos'][$slot] ?? null;
+    if (!$f || !is_file(GASJR_DATA . '/fotos/' . $f['archivo'])) return null;
+    return 'foto.php?f=' . rawurlencode($slot) . '&v=' . (int)$f['v'];
+}
+function gj_fotos_cilindros(array $c): array {
+    $o = [];
+    foreach (GJ_KG as $kg) $o[$kg] = gj_foto_url($c, 'cil' . $kg) ?? ('img/cil-' . $kg . '.webp');
+    return $o;
+}
+
 /* ---------- Datos públicos para la página ---------- */
 function gj_wa_digits(string $n): string { return preg_replace('/\D/', '', $n); }
 
@@ -207,6 +236,8 @@ function gj_public(array $c): array {
         'transferencia' => ($t['activo'] && $t['numero']) ? array_intersect_key($t, array_flip(['banco', 'tipo', 'numero', 'titular', 'rut', 'email'])) : null,
         'registrar' => (bool)$c['pedidos']['registrar'],
         'descuento' => !empty($c['precios']['descuento']),
+        'horario'   => gj_horario_js($c),
+        'fotos'     => gj_fotos_cilindros($c),
     ];
 }
 
@@ -215,4 +246,45 @@ function gj_maps_url(string $dir, string $comuna): string {
 }
 function gj_maps_embed(string $dir, string $comuna): string {
     return 'https://www.google.com/maps?q=' . rawurlencode(trim($dir . ', ' . ($comuna ?: 'Santiago') . ', Chile')) . '&output=embed';
+}
+
+/* ---------- Procesar fotos subidas ---------- */
+/** Valida, endereza, achica y guarda la imagen como WebP en gasjr-data/fotos. Devuelve el nombre del archivo. */
+function gj_procesar_foto(string $tmp, string $slot): string {
+    if (!isset(GJ_FOTOS[$slot])) throw new RuntimeException('Espacio de foto no válido.');
+    $info = @getimagesize($tmp);
+    $tipos = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
+    if (!$info || !isset($tipos[$info[2]])) throw new RuntimeException('El archivo debe ser una foto JPG, PNG o WebP.');
+    if ($info[0] * $info[1] > 40_000_000) throw new RuntimeException('La foto es demasiado grande.');
+    gj_ensure_data();
+    $dir = GASJR_DATA . '/fotos';
+    if (!is_dir($dir) && !@mkdir($dir, 0750, true)) throw new RuntimeException('No se pudo crear la carpeta de fotos.');
+    foreach (glob($dir . '/' . $slot . '.*') ?: [] as $viejo) @unlink($viejo);
+
+    if (!function_exists('imagecreatetruecolor')) { // sin GD: se guarda tal cual
+        $nombre = $slot . '.' . $tipos[$info[2]];
+        if (!move_uploaded_file($tmp, $dir . '/' . $nombre) && !copy($tmp, $dir . '/' . $nombre)) throw new RuntimeException('No se pudo guardar la foto.');
+        return $nombre;
+    }
+    $img = match ($info[2]) { IMAGETYPE_JPEG => @imagecreatefromjpeg($tmp), IMAGETYPE_PNG => @imagecreatefrompng($tmp), IMAGETYPE_WEBP => @imagecreatefromwebp($tmp) };
+    if (!$img) throw new RuntimeException('No se pudo leer la foto.');
+    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) { // fotos de celular giradas
+        $o = (int)(@exif_read_data($tmp)['Orientation'] ?? 1);
+        if ($o === 3) $img = imagerotate($img, 180, 0); elseif ($o === 6) $img = imagerotate($img, -90, 0); elseif ($o === 8) $img = imagerotate($img, 90, 0);
+    }
+    $w = imagesx($img); $h = imagesy($img);
+    $esCil = str_starts_with($slot, 'cil');
+    $max = $esCil ? 700 : 1600; // alto máximo para cilindros, ancho máximo para locales
+    $k = $esCil ? min(1, $max / $h) : min(1, $max / $w);
+    $nw = max(1, (int)round($w * $k)); $nh = max(1, (int)round($h * $k));
+    $out = imagecreatetruecolor($nw, $nh);
+    imagealphablending($out, false); imagesavealpha($out, true);
+    imagefill($out, 0, 0, imagecolorallocatealpha($out, 0, 0, 0, 127));
+    imagecopyresampled($out, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+    if (function_exists('imagewebp')) { $nombre = $slot . '.webp'; $ok = imagewebp($out, $dir . '/' . $nombre, 82); }
+    else { $nombre = $slot . '.png'; $ok = imagepng($out, $dir . '/' . $nombre, 7); }
+    imagedestroy($img); imagedestroy($out);
+    if (!$ok) throw new RuntimeException('No se pudo guardar la foto.');
+    @chmod($dir . '/' . $nombre, 0640);
+    return $nombre;
 }

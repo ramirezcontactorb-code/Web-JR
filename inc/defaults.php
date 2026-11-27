@@ -24,6 +24,7 @@ return [
     'semana_horas'  => '9:00 a 19:30',
     'domingo_dias'  => 'Domingos y festivos',
     'domingo_horas' => '10:00 a 15:00',
+    'feriados'      => [],   // fechas AAAA-MM-DD con horario de domingo
   ],
   'precios' => [
     'items' => [
@@ -49,7 +50,8 @@ return [
     'transferencia' => ['activo' => false, 'banco' => '', 'tipo' => '', 'numero' => '', 'titular' => '', 'rut' => '', 'email' => ''],
   ],
   'aviso' => ['activo' => false, 'tipo' => 'info', 'texto' => ''],
-  'pedidos' => ['registrar' => true],
+  'pedidos' => ['registrar' => true, 'meses_guardado' => 12],
+  'fotos'   => [],   // fotos subidas desde el panel (se guardan en gasjr-data/fotos)
   'seo' => [
     'titulo' => 'Gas JR · Gas licuado a domicilio',
     'descripcion' => 'Gas JR: cilindros de gas licuado de 5, 11, 15 y 45 kg con despacho a domicilio en Santiago, Estación Central y comunas cercanas, y descuentos en local.',

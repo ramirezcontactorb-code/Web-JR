@@ -653,6 +653,9 @@ section.band#seguridad{padding-top:56px}
 .qri-nota b{color:#f5b300}
 @media (max-width:860px){.qri-steps{grid-template-columns:1fr}.qri{padding:24px 18px}}
 .qr-link{color:#ffd24d;font-weight:700;white-space:nowrap}
+.nav-links a.nav-qr{color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.nav-links a.nav-qr::before{content:"";width:8px;height:8px;border-radius:50%;background:#f5b300;box-shadow:0 0 0 3px #f5b30033}
+#como-qr{scroll-margin-top:80px}
 .aviso{position:relative;z-index:16;padding:11px max(16px,env(safe-area-inset-right,0px)) 11px max(16px,env(safe-area-inset-left,0px));text-align:center;font-size:14px;font-weight:600;background:var(--ink);color:#fff}
 .aviso.alerta{background:#b42318}.aviso.ok{background:#127a3e}
 .foot a.staff{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:13.5px;color:var(--muted)}
@@ -699,7 +702,8 @@ section.band#seguridad{padding-top:56px}
     <a class="logo" href="#inicio" aria-label="Gas JR, inicio"><svg class="mark" width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgF1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#9ad7ff"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="#0b1f4d"/><path d="M24 8.5c-1 5.2-7.5 9.2-7.5 16.5a7.5 7.5 0 0 0 15 0c0-3.2-1.5-5.8-3.2-7.5-.3 2.8-1.7 4.3-3.4 4.9C26.4 18.6 26 13.2 24 8.5z" fill="url(#lgF1)"/><path d="M24 25.5c-.7 2.1-3.1 3.5-3.1 6.1a3.1 3.1 0 0 0 6.2 0c0-2.1-1.7-3.8-3.1-6.1z" fill="#fff"/></svg><span class="wm">Gas<b>JR</b></span></a>
     <nav class="nav-links" aria-label="Secciones">
       <a href="#descuentos">Precios</a>
-      <a href="#locales">Locales</a>
+<?php if ($desc): ?>      <a href="#como-qr" class="nav-qr">Descuento QR</a>
+<?php endif; ?>      <a href="#locales">Locales</a>
       <a href="#reparto">Reparto</a>
       <a href="#seguridad">Seguridad</a>
       <a href="#contacto">Contacto</a>
@@ -895,7 +899,8 @@ section.band#seguridad{padding-top:56px}
       <h4>Encuéntranos</h4>
       <a href="#locales">Nuestro local</a>
       <a href="#descuentos">Precios</a>
-      <a href="#reparto">Zonas de reparto</a>
+<?php if ($desc): ?>      <a href="#como-qr">Descuento QR</a>
+<?php endif; ?>      <a href="#reparto">Zonas de reparto</a>
       <a href="#seguridad">Seguridad</a>
       <a href="#contacto">Hacer un pedido</a>
       <a class="staff" href="admin/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Área del personal</a>

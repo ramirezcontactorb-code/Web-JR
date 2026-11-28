@@ -68,7 +68,10 @@ function gj_config(bool $fresh = false): array {
     // Migración: antes cada cilindro tenía un solo precio por entrega (que era el precio con descuento).
     foreach (($cur['precios']['items'] ?? []) as $kg => $it) {
         if (is_array($it) && !array_key_exists('domicilio_qr', $it)) {
-            $cur['precios']['items'][$kg] = ['domicilio' => null, 'domicilio_qr' => $it['domicilio'] ?? null, 'local' => null, 'local_qr' => $it['local'] ?? null];
+            $cur['precios']['items'][$kg] = $it = ['domicilio' => null, 'domicilio_qr' => $it['domicilio'] ?? null, 'local' => null, 'local_qr' => $it['local'] ?? null];
+        }
+        if (is_array($it) && !array_key_exists('qr_activo', $it)) {
+            $cur['precios']['items'][$kg]['qr_activo'] = ($it['domicilio_qr'] ?? null) !== null || ($it['local_qr'] ?? null) !== null;
         }
     }
     return $c = gj_merge(gj_defaults(), $cur);
@@ -224,7 +227,7 @@ function gj_fotos_cilindros(array $c): array {
 function gj_precio_info(array $c, string $kg, string $modo): array {
     $it = $c['precios']['items'][$kg] ?? [];
     $n = $it[$modo] ?? null; $q = $it[$modo . '_qr'] ?? null;
-    $desc = !empty($c['precios']['descuento']);
+    $desc = !empty($c['precios']['descuento']) && !empty($it['qr_activo']);
     if ($desc && $q !== null) return ['normal' => $n, 'qr' => $q, 'final' => $q];
     return ['normal' => $n ?? $q, 'qr' => null, 'final' => $n ?? $q];
 }

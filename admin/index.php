@@ -64,6 +64,7 @@ if ($yo && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     $c['precios']['items'][$kg] = [
                         'domicilio' => precio_in((string)($_POST['dom'][$kg] ?? '')), 'domicilio_qr' => precio_in((string)($_POST['domq'][$kg] ?? '')),
                         'local' => precio_in((string)($_POST['loc'][$kg] ?? '')), 'local_qr' => precio_in((string)($_POST['locq'][$kg] ?? '')),
+                        'qr_activo' => isset($_POST['qra'][$kg]),
                     ];
                 }
                 $mp = (string)($_POST['mas_pedido'] ?? '');
@@ -344,14 +345,14 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
   <form class="card" method="post"><?= gj_csrf_field() ?><input type="hidden" name="accion" value="precios">
     <div class="card-h"><h2>Precios</h2><span class="pill <?= !empty($c['precios']['descuento']) ? 'on' : 'off' ?>"><?= !empty($c['precios']['descuento']) ? 'Descuentos activos' : 'Descuentos apagados' ?></span></div>
     <div class="dsw">
-      <label class="switch"><input type="checkbox" name="descuento" id="descuento" <?= !empty($c['precios']['descuento']) ? 'checked' : '' ?>><span></span><b>Activar precios con descuento QR</b></label>
-      <p class="muted small">Encendido: se muestra el precio con descuento QR (y el normal tachado). Apagado: se muestra solo el precio normal en la página, la portada y el asistente.</p>
+      <label class="switch"><input type="checkbox" name="descuento" id="descuento" <?= !empty($c['precios']['descuento']) ? 'checked' : '' ?>><span></span><b>Descuentos QR (interruptor general)</b></label>
+      <p class="muted small">Apagado: ningún cilindro muestra descuento. Encendido: solo los cilindros con su interruptor “Descuento QR” activo muestran el precio QR (y el normal tachado).</p>
     </div>
     <p class="muted">Escribe solo números (ej: 21000). Cada cilindro tiene precio <b>normal</b> y precio <b>con descuento QR</b>, a domicilio y en el local. Los cambios se ven al instante en la página, la portada y el asistente.</p>
     <div class="pcards">
       <?php foreach (GJ_KG as $kg): $it = $c['precios']['items'][$kg]; ?>
-      <div class="pc">
-        <div class="pc-h"><b><?= $kg ?> kg</b><label class="radio"><input type="radio" name="mas_pedido" id="mp-<?= $kg ?>" value="<?= $kg ?>" <?= $kg === $c['precios']['mas_pedido'] ? 'checked' : '' ?>><span>Más pedido</span></label></div>
+      <div class="pc<?= empty($it['qr_activo']) ? ' sinqr' : '' ?>">
+        <div class="pc-h"><b><?= $kg ?> kg</b><label class="switch sm"><input type="checkbox" name="qra[<?= $kg ?>]" id="qra-<?= $kg ?>" <?= !empty($it['qr_activo']) ? 'checked' : '' ?> onchange="this.closest('.pc').classList.toggle('sinqr',!this.checked)"><span></span><b>Descuento QR</b></label><label class="radio"><input type="radio" name="mas_pedido" id="mp-<?= $kg ?>" value="<?= $kg ?>" <?= $kg === $c['precios']['mas_pedido'] ? 'checked' : '' ?>><span>Más pedido</span></label></div>
         <div class="pc-g">
         <?php foreach ([['A domicilio', 'dom', 'domicilio'], ['Retiro en local', 'loc', 'local']] as [$tit, $nm, $key]): ?>
           <fieldset class="pc-box"><legend><?= e($tit) ?></legend>

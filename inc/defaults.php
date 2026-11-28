@@ -29,10 +29,10 @@ return [
   'precios' => [
     'items' => [
       // normal = precio sin descuento · *_qr = precio con el uso de descuento QR (vacío = no aplica)
-      '5'  => ['domicilio' => null, 'domicilio_qr' => null,  'local' => null, 'local_qr' => null],
-      '11' => ['domicilio' => null, 'domicilio_qr' => 21000, 'local' => null, 'local_qr' => 20000],
-      '15' => ['domicilio' => null, 'domicilio_qr' => 27000, 'local' => null, 'local_qr' => 26000],
-      '45' => ['domicilio' => null, 'domicilio_qr' => null,  'local' => null, 'local_qr' => null],
+      '5'  => ['domicilio' => null, 'domicilio_qr' => null,  'local' => null, 'local_qr' => null,  'qr_activo' => false],
+      '11' => ['domicilio' => null, 'domicilio_qr' => 21000, 'local' => null, 'local_qr' => 20000, 'qr_activo' => true],
+      '15' => ['domicilio' => null, 'domicilio_qr' => 27000, 'local' => null, 'local_qr' => 26000, 'qr_activo' => true],
+      '45' => ['domicilio' => null, 'domicilio_qr' => null,  'local' => null, 'local_qr' => null,  'qr_activo' => false],
     ],
     'texto_qr' => 'con el uso de descuento QR',
     'descuento'  => true,   // muestra “con descuento” y “escaneando el QR”

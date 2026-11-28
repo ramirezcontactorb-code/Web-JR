@@ -205,7 +205,7 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
 <title>Panel Gas JR<?= $yo ? ' · ' . e($SECCIONES[$seccion][0] ?? '') : '' ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="panel.css?v=<?= @filemtime(__DIR__ . '/panel.css') ?: 1 ?>">
 </head>
 <body class="<?= $yo ? 'app' : 'auth' ?>">
 <?php if ($errorFatal): ?>
@@ -348,15 +348,18 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
       <p class="muted small">Encendido: se muestra el precio con descuento QR (y el normal tachado). Apagado: se muestra solo el precio normal en la página, la portada y el asistente.</p>
     </div>
     <p class="muted">Escribe solo números (ej: 21000). Cada cilindro tiene precio <b>normal</b> y precio <b>con descuento QR</b>, a domicilio y en el local. Los cambios se ven al instante en la página, la portada y el asistente.</p>
-    <div class="ptable p4">
-      <div class="ph"><span>Cilindro</span><span class="grp">A domicilio</span><span class="grp">Retiro en local</span><span>Más pedido</span></div>
-      <div class="ph sub"><span></span><span>Normal</span><span>Con descuento QR</span><span>Normal</span><span>Con descuento QR</span><span></span></div>
+    <div class="pcards">
       <?php foreach (GJ_KG as $kg): $it = $c['precios']['items'][$kg]; ?>
-      <div class="pr"><b><?= $kg ?> kg</b>
-        <?php foreach ([['dom', 'domicilio', 'Normal a domicilio'], ['domq', 'domicilio_qr', 'Con QR a domicilio'], ['loc', 'local', 'Normal en local'], ['locq', 'local_qr', 'Con QR en local']] as [$nm, $key, $lbl]): ?>
-        <label class="money <?= str_ends_with($key, '_qr') ? 'qr' : '' ?>"><span>$</span><input inputmode="numeric" name="<?= $nm ?>[<?= $kg ?>]" id="<?= $nm ?>-<?= $kg ?>" value="<?= e($fmtN($it[$key] ?? null)) ?>" placeholder="—" aria-label="<?= e($lbl) ?> <?= $kg ?> kg"><em class="mlbl"><?= e($lbl) ?></em></label>
+      <div class="pc">
+        <div class="pc-h"><b><?= $kg ?> kg</b><label class="radio"><input type="radio" name="mas_pedido" id="mp-<?= $kg ?>" value="<?= $kg ?>" <?= $kg === $c['precios']['mas_pedido'] ? 'checked' : '' ?>><span>Más pedido</span></label></div>
+        <div class="pc-g">
+        <?php foreach ([['A domicilio', 'dom', 'domicilio'], ['Retiro en local', 'loc', 'local']] as [$tit, $nm, $key]): ?>
+          <fieldset class="pc-box"><legend><?= e($tit) ?></legend>
+            <label class="pf"><span>Normal</span><span class="money"><span>$</span><input inputmode="numeric" name="<?= $nm ?>[<?= $kg ?>]" id="<?= $nm ?>-<?= $kg ?>" value="<?= e($fmtN($it[$key] ?? null)) ?>" placeholder="—"></span></label>
+            <label class="pf qr"><span>Con descuento QR</span><span class="money qr"><span>$</span><input inputmode="numeric" name="<?= $nm ?>q[<?= $kg ?>]" id="<?= $nm ?>q-<?= $kg ?>" value="<?= e($fmtN($it[$key . '_qr'] ?? null)) ?>" placeholder="—"></span></label>
+          </fieldset>
         <?php endforeach; ?>
-        <label class="radio"><input type="radio" name="mas_pedido" id="mp-<?= $kg ?>" value="<?= $kg ?>" <?= $kg === $c['precios']['mas_pedido'] ? 'checked' : '' ?>><span>Destacar</span></label>
+        </div>
       </div>
       <?php endforeach; ?>
     </div>

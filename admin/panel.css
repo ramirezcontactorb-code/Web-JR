@@ -250,3 +250,18 @@ input:hover,select:hover,textarea:hover{border-color:#c5cee2}
   .ptable.p4 .pr{row-gap:26px;padding-top:18px}
   .pejemplo{grid-template-columns:1fr}
 }
+/* Precios en tarjetas por cilindro */
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.pc{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;background:#fff;min-width:0}
+.pc-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pc-h b{font-size:20px;font-weight:800}
+.pc-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pc-box{margin:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pc-box legend{padding:0 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pf{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pf > span:first-child{font-size:12.5px;font-weight:700;color:var(--muted)}
+.pf.qr > span:first-child{color:var(--ok)}
+.pf .money{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;padding-left:10px}
+.pf .money.qr{border-color:#9fd8b4;background:#f3fbf6}
+.pf .money input{border:0;background:transparent;padding:10px 8px;font-weight:700;width:100%;min-width:0}
+@media (max-width:520px){.pc-g{grid-template-columns:1fr}}

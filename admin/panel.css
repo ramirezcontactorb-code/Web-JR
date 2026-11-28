@@ -226,3 +226,27 @@ input:hover,select:hover,textarea:hover{border-color:#c5cee2}
 .hb{height:12px;border-radius:999px;background:var(--soft);overflow:hidden}
 .hb i{display:block;height:100%;border-radius:999px;background:var(--brand)}
 .hv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.hv small{font-weight:500;color:var(--muted)}
+/* Precios normal / QR */
+.ptable.p4 .ph,.ptable.p4 .pr{grid-template-columns:80px repeat(4,minmax(0,1fr)) 110px}
+.ptable.p4 .ph .grp{grid-column:span 2;text-align:center;border-bottom:2px solid var(--line);padding-bottom:6px}
+.ptable.p4 .ph.sub{padding-top:0;font-size:11px}
+.ptable.p4 .ph.sub span:nth-child(3),.ptable.p4 .ph.sub span:nth-child(5){color:var(--ok)}
+.money{position:relative}
+.money.qr{border-color:#9fd8b4;background:#f3fbf6}
+.money.qr input{background:transparent}
+.mlbl{display:none}
+.pejemplo{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;padding:16px;border-radius:14px;background:var(--soft)}
+.pejemplo > small{grid-column:1/-1;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pe-card{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:12px;background:var(--ink);color:#fff;min-width:200px}
+.pe-kg{font-size:11px;font-weight:700;letter-spacing:.14em;color:#b9cdff}
+.pe-card b{font-size:26px;letter-spacing:-.03em}
+.pe-qr{align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#ffffff1f}
+.pe-n{font-size:12px;color:#b9c6e8}
+@media (max-width:900px){
+  .ptable.p4 .ph{display:none}
+  .ptable.p4 .pr{grid-template-columns:1fr 1fr}
+  .ptable.p4 .pr b,.ptable.p4 .radio{grid-column:1/-1}
+  .mlbl{display:block;position:absolute;top:-17px;left:2px;font-style:normal;font-size:11px;font-weight:700;color:var(--muted)}
+  .ptable.p4 .pr{row-gap:26px;padding-top:18px}
+  .pejemplo{grid-template-columns:1fr}
+}

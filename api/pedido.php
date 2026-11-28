@@ -24,7 +24,7 @@ if (!$items) salir(422, ['ok' => false, 'error' => 'Pedido sin cilindros']);
 
 // Total recalculado en el servidor con los precios vigentes
 $total = 0; $pend = false;
-foreach ($items as $kg => $q) { $p = $c['precios']['items'][$kg][$modo] ?? null; if ($p === null) $pend = true; else $total += $p * $q; }
+foreach ($items as $kg => $q) { $p = gj_precio($c, (string)$kg, $modo); if ($p === null) $pend = true; else $total += $p * $q; }
 
 $pedido = [
     'id'     => date('ymd') . '-' . strtoupper(bin2hex(random_bytes(2))),

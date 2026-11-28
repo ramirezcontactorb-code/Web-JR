@@ -64,7 +64,14 @@ function gj_merge(array $def, array $cur): array {
 function gj_config(bool $fresh = false): array {
     static $c = null;
     if ($c !== null && !$fresh) return $c;
-    return $c = gj_merge(gj_defaults(), gj_read_php(GASJR_DATA . '/config.php'));
+    $cur = gj_read_php(GASJR_DATA . '/config.php');
+    // Migración: antes cada cilindro tenía un solo precio por entrega (que era el precio con descuento).
+    foreach (($cur['precios']['items'] ?? []) as $kg => $it) {
+        if (is_array($it) && !array_key_exists('domicilio_qr', $it)) {
+            $cur['precios']['items'][$kg] = ['domicilio' => null, 'domicilio_qr' => $it['domicilio'] ?? null, 'local' => null, 'local_qr' => $it['local'] ?? null];
+        }
+    }
+    return $c = gj_merge(gj_defaults(), $cur);
 }
 
 function gj_save_config(array $c, string $quien, string $que): void {
@@ -212,12 +219,27 @@ function gj_fotos_cilindros(array $c): array {
     return $o;
 }
 
+/* ---------- Precios ---------- */
+/** Precio normal y precio QR de un cilindro. 'final' es el que se cobra/estima: QR si los descuentos están activos y hay precio QR. */
+function gj_precio_info(array $c, string $kg, string $modo): array {
+    $it = $c['precios']['items'][$kg] ?? [];
+    $n = $it[$modo] ?? null; $q = $it[$modo . '_qr'] ?? null;
+    $desc = !empty($c['precios']['descuento']);
+    if ($desc && $q !== null) return ['normal' => $n, 'qr' => $q, 'final' => $q];
+    return ['normal' => $n ?? $q, 'qr' => null, 'final' => $n ?? $q];
+}
+function gj_precio(array $c, string $kg, string $modo): ?int { $f = gj_precio_info($c, $kg, $modo)['final']; return $f === null ? null : (int)$f; }
+
 /* ---------- Datos públicos para la página ---------- */
 function gj_wa_digits(string $n): string { return preg_replace('/\D/', '', $n); }
 
 function gj_public(array $c): array {
     $p = ['domicilio' => [], 'local' => []];
-    foreach ($c['precios']['items'] as $kg => $v) { $p['domicilio'][$kg] = $v['domicilio']; $p['local'][$kg] = $v['local']; }
+    $info = ['domicilio' => [], 'local' => []];
+    foreach (GJ_KG as $kg) foreach (['domicilio', 'local'] as $m) {
+        $i = gj_precio_info($c, $kg, $m); $p[$m][$kg] = $i['final'];
+        $info[$m][$kg] = ['n' => $i['normal'], 'q' => $i['qr']];
+    }
     $locales = [['n' => $c['local']['nombre'], 'd' => $c['local']['direccion']]];
     if ($c['local2']['activo'] && $c['local2']['direccion']) $locales[] = ['n' => $c['local2']['nombre'], 'd' => $c['local2']['direccion']];
     $t = $c['pagos']['transferencia'];
@@ -236,6 +258,8 @@ function gj_public(array $c): array {
         'transferencia' => ($t['activo'] && $t['numero']) ? array_intersect_key($t, array_flip(['banco', 'tipo', 'numero', 'titular', 'rut', 'email'])) : null,
         'registrar' => (bool)$c['pedidos']['registrar'],
         'descuento' => !empty($c['precios']['descuento']),
+        'pinfo'     => $info,
+        'texto_qr'  => $c['precios']['texto_qr'] ?: 'con el uso de descuento QR',
         'horario'   => gj_horario_js($c),
         'fotos'     => gj_fotos_cilindros($c),
     ];

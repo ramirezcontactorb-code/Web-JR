@@ -61,11 +61,15 @@ if ($yo && $_SERVER['REQUEST_METHOD'] === 'POST') {
         switch ($accion) {
             case 'precios':
                 foreach (GJ_KG as $kg) {
-                    $c['precios']['items'][$kg] = ['domicilio' => precio_in((string)($_POST['dom'][$kg] ?? '')), 'local' => precio_in((string)($_POST['loc'][$kg] ?? ''))];
+                    $c['precios']['items'][$kg] = [
+                        'domicilio' => precio_in((string)($_POST['dom'][$kg] ?? '')), 'domicilio_qr' => precio_in((string)($_POST['domq'][$kg] ?? '')),
+                        'local' => precio_in((string)($_POST['loc'][$kg] ?? '')), 'local_qr' => precio_in((string)($_POST['locq'][$kg] ?? '')),
+                    ];
                 }
                 $mp = (string)($_POST['mas_pedido'] ?? '');
                 $c['precios']['mas_pedido'] = in_array($mp, GJ_KG, true) ? $mp : '';
                 $c['precios']['nota'] = post('nota', 200);
+                $c['precios']['texto_qr'] = post('texto_qr', 60) ?: 'con el uso de descuento QR';
                 $antes = !empty(gj_config()['precios']['descuento']);
                 $c['precios']['descuento'] = isset($_POST['descuento']);
                 gj_save_config($c, $quien, 'Actualizó precios' . ($antes !== $c['precios']['descuento'] ? ($c['precios']['descuento'] ? ' (activó descuentos)' : ' (desactivó descuentos)') : '')); flash('Precios guardados. Ya se ven en la página.'); ir('precios');
@@ -277,7 +281,8 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
     <section class="card">
       <div class="card-h"><h2>Precios actuales</h2><a href="?s=precios">Editar →</a></div>
       <table class="t"><thead><tr><th>Cilindro</th><th>Domicilio</th><th>Local</th></tr></thead><tbody>
-      <?php foreach (GJ_KG as $kg): $it = $c['precios']['items'][$kg]; ?><tr><td><b><?= $kg ?> kg</b><?= $kg === $c['precios']['mas_pedido'] ? ' <span class="pill">Más pedido</span>' : '' ?></td><td><?= $it['domicilio'] === null ? '<span class="muted">Consultar</span>' : e(gj_clp($it['domicilio'])) ?></td><td><?= $it['local'] === null ? '<span class="muted">Consultar</span>' : e(gj_clp($it['local'])) ?></td></tr><?php endforeach; ?>
+      <?php $celda = function ($i) { if ($i['final'] === null) return '<span class="muted">Consultar</span>'; $h = '<b>' . e(gj_clp($i['final'])) . '</b>'; if ($i['qr'] !== null) $h .= ' <span class="pill on">QR</span>'; if ($i['qr'] !== null && $i['normal'] !== null) $h .= '<br><small class="muted">Normal ' . e(gj_clp($i['normal'])) . '</small>'; return $h; };
+      foreach (GJ_KG as $kg): ?><tr><td><b><?= $kg ?> kg</b><?= $kg === $c['precios']['mas_pedido'] ? ' <span class="pill">Más pedido</span>' : '' ?></td><td><?= $celda(gj_precio_info($c, $kg, 'domicilio')) ?></td><td><?= $celda(gj_precio_info($c, $kg, 'local')) ?></td></tr><?php endforeach; ?>
       </tbody></table>
     </section>
     <section class="card">
@@ -339,20 +344,28 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
   <form class="card" method="post"><?= gj_csrf_field() ?><input type="hidden" name="accion" value="precios">
     <div class="card-h"><h2>Precios</h2><span class="pill <?= !empty($c['precios']['descuento']) ? 'on' : 'off' ?>"><?= !empty($c['precios']['descuento']) ? 'Descuentos activos' : 'Descuentos apagados' ?></span></div>
     <div class="dsw">
-      <label class="switch"><input type="checkbox" name="descuento" id="descuento" <?= !empty($c['precios']['descuento']) ? 'checked' : '' ?>><span></span><b>Mostrar como precios con descuento</b></label>
-      <p class="muted small">Encendido: la página muestra “con descuento” y la etiqueta “escaneando el QR” bajo cada precio, y el asistente lo menciona. Apagado: se muestran como precios normales.</p>
+      <label class="switch"><input type="checkbox" name="descuento" id="descuento" <?= !empty($c['precios']['descuento']) ? 'checked' : '' ?>><span></span><b>Activar precios con descuento QR</b></label>
+      <p class="muted small">Encendido: se muestra el precio con descuento QR (y el normal tachado). Apagado: se muestra solo el precio normal en la página, la portada y el asistente.</p>
     </div>
-    <p class="muted">Escribe solo números (ej: 21000). Deja vacío para mostrar “Consultar”. Los cambios se ven al instante en la tabla de precios, la portada y el asistente.</p>
-    <div class="ptable">
-      <div class="ph"><span>Cilindro</span><span>A domicilio</span><span>Retiro en local</span><span>Más pedido</span></div>
+    <p class="muted">Escribe solo números (ej: 21000). Cada cilindro tiene precio <b>normal</b> y precio <b>con descuento QR</b>, a domicilio y en el local. Los cambios se ven al instante en la página, la portada y el asistente.</p>
+    <div class="ptable p4">
+      <div class="ph"><span>Cilindro</span><span class="grp">A domicilio</span><span class="grp">Retiro en local</span><span>Más pedido</span></div>
+      <div class="ph sub"><span></span><span>Normal</span><span>Con descuento QR</span><span>Normal</span><span>Con descuento QR</span><span></span></div>
       <?php foreach (GJ_KG as $kg): $it = $c['precios']['items'][$kg]; ?>
       <div class="pr"><b><?= $kg ?> kg</b>
-        <label class="money"><span>$</span><input inputmode="numeric" name="dom[<?= $kg ?>]" id="dom-<?= $kg ?>" value="<?= e($fmtN($it['domicilio'])) ?>" placeholder="Consultar" aria-label="Precio a domicilio <?= $kg ?> kg"></label>
-        <label class="money"><span>$</span><input inputmode="numeric" name="loc[<?= $kg ?>]" id="loc-<?= $kg ?>" value="<?= e($fmtN($it['local'])) ?>" placeholder="Consultar" aria-label="Precio en local <?= $kg ?> kg"></label>
+        <?php foreach ([['dom', 'domicilio', 'Normal a domicilio'], ['domq', 'domicilio_qr', 'Con QR a domicilio'], ['loc', 'local', 'Normal en local'], ['locq', 'local_qr', 'Con QR en local']] as [$nm, $key, $lbl]): ?>
+        <label class="money <?= str_ends_with($key, '_qr') ? 'qr' : '' ?>"><span>$</span><input inputmode="numeric" name="<?= $nm ?>[<?= $kg ?>]" id="<?= $nm ?>-<?= $kg ?>" value="<?= e($fmtN($it[$key] ?? null)) ?>" placeholder="—" aria-label="<?= e($lbl) ?> <?= $kg ?> kg"><em class="mlbl"><?= e($lbl) ?></em></label>
+        <?php endforeach; ?>
         <label class="radio"><input type="radio" name="mas_pedido" id="mp-<?= $kg ?>" value="<?= $kg ?>" <?= $kg === $c['precios']['mas_pedido'] ? 'checked' : '' ?>><span>Destacar</span></label>
       </div>
       <?php endforeach; ?>
     </div>
+    <div class="pejemplo">
+      <small>Así se ve en la página</small>
+      <div class="pe-card"><span class="pe-kg">11 kg</span><b>$21.000</b><span class="pe-qr"><?= e($c['precios']['texto_qr']) ?></span><span class="pe-n">Precio normal <s>$23.000</s></span></div>
+      <p class="muted small">El precio <b>con descuento QR</b> se muestra grande. El <b>normal</b> aparece tachado debajo, solo si es mayor. Si dejas el precio QR vacío, se muestra solo el normal. Si dejas los dos vacíos, aparece “Consultar”.</p>
+    </div>
+    <?= campo('Texto del descuento', 'texto_qr', $c['precios']['texto_qr'], 'maxlength="60"', 'Aparece bajo cada precio con descuento y en el asistente. Ej: con el uso de descuento QR') ?>
     <?= campo('Nota bajo la tabla', 'nota', $c['precios']['nota'], 'maxlength="200"') ?>
     <div class="actions"><button class="btn" type="submit">Guardar precios</button></div>
   </form>

@@ -12,9 +12,13 @@ $items = $c['precios']['items'];
 $mp = (string)$c['precios']['mas_pedido'];
 $fmt = fn($v) => $v === null || $v === '' ? null : number_format((int)$v, 0, ',', '.');
 $tagKg = $mp && isset($items[$mp]) ? $mp : '11';
-$tagVals = array_filter([$items[$tagKg]['local'] ?? null, $items[$tagKg]['domicilio'] ?? null], fn($v) => $v !== null);
-$tagMin = $tagVals ? min($tagVals) : null;
-$tagModo = ($tagMin !== null && $tagMin === ($items[$tagKg]['local'] ?? null)) ? 'en local' : 'a domicilio';
+$tagL = gj_precio_info($c, $tagKg, 'local'); $tagD = gj_precio_info($c, $tagKg, 'domicilio');
+$tagOp = array_filter([['l', $tagL], ['d', $tagD]], fn($x) => $x[1]['final'] !== null);
+usort($tagOp, fn($a, $b) => $a[1]['final'] <=> $b[1]['final']);
+$tagMin = $tagOp ? (int)$tagOp[0][1]['final'] : null;
+$tagModo = $tagOp && $tagOp[0][0] === 'l' ? 'en local' : 'a domicilio';
+$tagQr = $tagOp && $tagOp[0][1]['qr'] !== null;
+$textoQr = $c['precios']['texto_qr'] ?: 'con el uso de descuento QR';
 $CYL = ['5' => [166, 36], '11' => [188, 40], '15' => [218, 48], '45' => [336, 30]];
 $redes = array_filter($c['redes']);
 $desc = !empty($c['precios']['descuento']);
@@ -614,6 +618,29 @@ section.band#seguridad{padding-top:56px}
 .hero-meta .estado{color:var(--ink)}
 .hero-meta .estado:not([hidden]) + span{flex-basis:100%;padding-left:16px}
 .dot-on.off{background:#e5484d}
+
+/* Cilindros con descuento QR destacados */
+.pcard:has(.pmodo.conqr:not([hidden])){border:2px solid #f5b300!important;background:linear-gradient(180deg,#f5b3001f,#ffffff08 55%)!important;box-shadow:0 0 0 4px #f5b30022,0 22px 40px -22px #f5b300aa}
+.qr-cinta{position:absolute;top:14px;right:-1px;padding:6px 12px 6px 14px;border-radius:8px 0 0 8px;background:#f5b300;color:#0b1f4d;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 6px 14px -6px #0008}
+.pmodo.conqr .pamt{color:#ffd24d}
+.pmodo.conqr .offer-qr{background:#f5b300!important;color:#0b1f4d!important;font-weight:700}
+.ahorro{align-self:flex-start;margin-top:6px;padding:4px 10px;border-radius:999px;background:#1fb855;color:#fff;font-size:12.5px;font-weight:800}
+.pcard > .tag{display:none!important}
+.pkg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag-inline{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:#fff;color:#0b1f4d}
+.pcard:has(.tag) .qr-cinta{top:14px}
+@media (max-width:560px){.pcard:has(.tag) .qr-cinta{top:12px}}
+.ahorro{white-space:nowrap}
+@media (max-width:560px){.qr-cinta{font-size:9.5px;padding:5px 8px;letter-spacing:.06em}.pcard .qr-cinta{top:12px}.ahorro{font-size:11.5px;padding:3px 8px}.pnormal{font-size:11.5px}}
+@media (prefers-reduced-motion:no-preference){
+  .pcard:has(.pmodo.conqr:not([hidden])) .qr-cinta{animation:cinta 2.4s ease-in-out infinite}
+  @keyframes cinta{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+}
+.pmodo{display:flex;flex-direction:column;gap:2px}
+.pmodo.swap{animation:swapIn .45s var(--ease)}
+.pnormal{margin-top:6px;font-size:12.5px;color:#b9c6e8}
+.pnormal s{color:#d3defa;text-decoration-thickness:1.5px}
+.pcard .offer-qr{white-space:normal;line-height:1.3}
 .foot-bottom a{color:inherit}
 .msg.bot small a{color:var(--brand)}
 </style>
@@ -651,7 +678,7 @@ section.band#seguridad{padding-top:56px}
     </div>
 
     <div class="stage">
-      <?php if ($tagMin !== null): ?><div class="price-tag"><small>Cilindro <?= e($tagKg) ?> kg</small><b>desde <?= e(gj_clp($tagMin)) ?></b><span><?= $desc ? 'con descuento ' : 'precio ' ?><?= e($tagModo) ?></span></div><?php endif; ?>
+      <?php if ($tagMin !== null): ?><div class="price-tag"><small>Cilindro <?= e($tagKg) ?> kg</small><b>desde <?= e(gj_clp($tagMin)) ?></b><span><?= $tagQr ? 'con descuento QR ' : 'precio ' ?><?= e($tagModo) ?></span></div><?php endif; ?>
       <div class="lineup" aria-label="Cilindros de 5, 11, 15 y 45 kg">
         <div class="unit u5"><div class="cyl-svg js-cyl" data-h="166"></div><span class="lbl">5<small>KG</small></span></div>
         <div class="unit u11"><div class="cyl-svg js-cyl" data-h="188"></div><span class="lbl">11<small>KG</small></span></div>
@@ -688,13 +715,18 @@ section.band#seguridad{padding-top:56px}
           </div>
         </div>
         <div class="pgrid">
-<?php foreach (GJ_KG as $kg): $it = $items[$kg] ?? ['domicilio' => null, 'local' => null]; $d = $fmt($it['domicilio']); $l = $fmt($it['local']); [$hh, $ww] = $CYL[$kg]; ?>
+<?php foreach (GJ_KG as $kg): [$hh, $ww] = $CYL[$kg]; ?>
           <article class="pcard"><?php if ($kg === $mp): ?><span class="tag">Más pedido</span><?php endif; ?>
             <div class="pimg"><div class="js-cyl" data-h="<?= $hh ?>" style="width:<?= $ww ?>%"></div></div>
-            <div class="pinfo"><span class="pkg"><?= e($kg) ?> kg</span>
-            <?php if ($d === null && $l === null): ?><span class="pamt consult">Consultar</span><span class="plbl">precio del día</span>
-            <?php else: ?><span class="pamt" data-domicilio="<?= e($d ?? 'Consultar') ?>" data-local="<?= e($l ?? 'Consultar') ?>"><small<?= $d === null ? ' hidden' : '' ?>>$</small><span class="pv"><?= e($d ?? 'Consultar') ?></span></span><?php if ($desc): ?><span class="plbl">con descuento</span><span class="offer-qr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg>escaneando el QR</span><?php else: ?><span class="plbl">por cilindro</span><?php endif; ?>
-            <?php endif; ?></div>
+            <div class="pinfo"><span class="pkg-row"><span class="pkg"><?= e($kg) ?> kg</span><?php if ($kg === $mp): ?><span class="tag-inline">Más pedido</span><?php endif; ?></span>
+            <?php foreach (['domicilio', 'local'] as $modoP): $pi = gj_precio_info($c, $kg, $modoP); ?>
+              <div class="pmodo<?= $pi['qr'] !== null ? ' conqr' : '' ?>" data-modo="<?= $modoP ?>"<?= $modoP === 'local' ? ' hidden' : '' ?>><?php if ($pi['qr'] !== null): ?><span class="qr-cinta">Descuento QR</span><?php endif; ?>
+              <?php if ($pi['final'] === null): ?><span class="pamt consult">Consultar</span><span class="plbl">precio del día</span>
+              <?php elseif ($pi['qr'] !== null): ?><span class="pamt"><small>$</small><?= e($fmt($pi['qr'])) ?></span><span class="offer-qr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg><?= e($textoQr) ?></span><?php if ($pi['normal'] !== null && $pi['normal'] > $pi['qr']): ?><span class="pnormal">Precio normal <s><?= e(gj_clp($pi['normal'])) ?></s></span><span class="ahorro">Ahorras <?= e(gj_clp($pi['normal'] - $pi['qr'])) ?></span><?php endif; ?>
+              <?php else: ?><span class="pamt"><small>$</small><?= e($fmt($pi['final'])) ?></span><span class="plbl">por cilindro</span>
+              <?php endif; ?>
+              </div>
+            <?php endforeach; ?></div>
             <button class="pbtn js-order" type="button" data-modo="domicilio" data-kg="<?= e($kg) ?>">Pedir <?= e($kg) ?> kg</button>
           </article>
 <?php endforeach; ?>
@@ -956,9 +988,7 @@ function gjEstado(){
   btns.forEach(b => b.addEventListener("click", () => {
     const m = b.dataset.seg;
     btns.forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
-    document.querySelectorAll(".pamt[data-"+m+"]").forEach(el => {
-      const v = el.querySelector(".pv"); el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); v.textContent = el.dataset[m]; const sm = el.querySelector("small"); if (sm) sm.hidden = !/^\d/.test(el.dataset[m]);
-    });
+    document.querySelectorAll(".pmodo").forEach(el => { el.hidden = el.dataset.modo !== m; if (!el.hidden) { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); } });
     document.querySelectorAll(".pbtn").forEach(p => p.dataset.modo = m);
     note.textContent = NOTAS[m];
   }));
@@ -1028,7 +1058,7 @@ function gjEstado(){
     });
   }
 
-  function precioTxt(kg){ const p = PRECIOS[S.modo][kg]; return p ? clp(p) + (GASJR.descuento ? " c/u con descuento" : " c/u") : "Precio a confirmar"; }
+  function precioTxt(kg){ const p = PRECIOS[S.modo][kg]; const i = (GASJR.pinfo[S.modo] || {})[kg] || {}; if (i.q != null) return clp(i.q) + " c/u " + GASJR.texto_qr + (i.n != null && i.n > i.q ? " (normal " + clp(i.n) + ")" : ""); return p ? clp(p) + " c/u" : "Precio a confirmar"; }
   function stepCil(){
     bot("¿Qué cilindros necesitas? Elige la cantidad." + (GASJR.descuento ? "<small>Precios con descuento escaneando el QR.</small>" : "")).then(()=>{
       controls(`<div class="qty">${KGS.map(k=>`

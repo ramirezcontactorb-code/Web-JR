@@ -28,11 +28,13 @@ return [
   ],
   'precios' => [
     'items' => [
-      '5'  => ['domicilio' => null,  'local' => null],
-      '11' => ['domicilio' => 21000, 'local' => 20000],
-      '15' => ['domicilio' => 27000, 'local' => 26000],
-      '45' => ['domicilio' => null,  'local' => null],
+      // normal = precio sin descuento · *_qr = precio con el uso de descuento QR (vacío = no aplica)
+      '5'  => ['domicilio' => null, 'domicilio_qr' => null,  'local' => null, 'local_qr' => null],
+      '11' => ['domicilio' => null, 'domicilio_qr' => 21000, 'local' => null, 'local_qr' => 20000],
+      '15' => ['domicilio' => null, 'domicilio_qr' => 27000, 'local' => null, 'local_qr' => 26000],
+      '45' => ['domicilio' => null, 'domicilio_qr' => null,  'local' => null, 'local_qr' => null],
     ],
+    'texto_qr' => 'con el uso de descuento QR',
     'descuento'  => true,   // muestra “con descuento” y “escaneando el QR”
     'mas_pedido' => '11',
     'nota' => 'Precios sujetos a cambios según la fecha; consulta por teléfono o WhatsApp.',

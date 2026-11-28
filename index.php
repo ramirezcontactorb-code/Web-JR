@@ -610,6 +610,49 @@ section.band#seguridad{padding-top:56px}
 .perks div + div{border-left-color:#ffffff22!important}
 .perks div:hover svg{animation:none!important}
 .foot{border-top:0}
+.pmodo{display:flex;flex-direction:column;gap:2px}.pmodo.swap{animation:swapIn .45s var(--ease)}.pnormal{margin-top:6px;font-size:12.5px;color:#b9c6e8}.pnormal s{color:#d3defa}.pcard .offer-qr{white-space:normal;line-height:1.3}
+/* Cilindros con descuento QR destacados */
+.pcard:has(.pmodo.conqr:not([hidden])){border:2px solid #f5b300!important;background:linear-gradient(180deg,#f5b3001f,#ffffff08 55%)!important;box-shadow:0 0 0 4px #f5b30022,0 22px 40px -22px #f5b300aa}
+.qr-cinta{position:absolute;top:14px;right:-1px;padding:6px 12px 6px 14px;border-radius:8px 0 0 8px;background:#f5b300;color:#0b1f4d;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 6px 14px -6px #0008}
+.pmodo.conqr .pamt{color:#ffd24d}
+.pmodo.conqr .offer-qr{background:#f5b300!important;color:#0b1f4d!important;font-weight:700}
+.ahorro{align-self:flex-start;margin-top:6px;padding:4px 10px;border-radius:999px;background:#1fb855;color:#fff;font-size:12.5px;font-weight:800}
+.pcard > .tag{display:none!important}
+.pkg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag-inline{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:#fff;color:#0b1f4d}
+.pcard:has(.tag) .qr-cinta{top:14px}
+@media (max-width:560px){.pcard:has(.tag) .qr-cinta{top:12px}}
+.ahorro{white-space:nowrap}
+@media (max-width:560px){.qr-cinta{font-size:9.5px;padding:5px 8px;letter-spacing:.06em}.pcard .qr-cinta{top:12px}.ahorro{font-size:11.5px;padding:3px 8px}.pnormal{font-size:11.5px}}
+@media (prefers-reduced-motion:no-preference){
+  .pcard:has(.pmodo.conqr:not([hidden])) .qr-cinta{animation:cinta 2.4s ease-in-out infinite}
+  @keyframes cinta{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+}
+.pmodo{display:flex;flex-direction:column;gap:2px}
+.pmodo.swap{animation:swapIn .45s var(--ease)}
+.pnormal{margin-top:6px;font-size:12.5px;color:#b9c6e8}
+.pnormal s{color:#d3defa;text-decoration-thickness:1.5px}
+.pcard .offer-qr{white-space:normal;line-height:1.3}
+.foot-bottom a{color:inherit}
+.msg.bot small a{color:var(--brand)}
+/* Cómo funciona el descuento QR */
+.qrinfo{padding-top:40px!important;padding-bottom:56px!important}
+.qri{border:2px solid #f5b300;border-radius:16px;padding:36px;background:linear-gradient(180deg,#fff8e1,#fff 60%)}
+.qri-head{display:flex;flex-direction:column;gap:10px;max-width:640px;margin-bottom:28px}
+.qri-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:#f5b300;color:#0b1f4d;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.qri h2{font-size:clamp(26px,3vw,38px);letter-spacing:-.03em;line-height:1.1}
+.qri-head p{color:var(--muted);font-size:17px}
+.qri-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:q}
+.qri-steps li{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:12px;background:#fff;border:1px solid var(--line);counter-increment:q;min-width:0}
+.qri-steps li::before{content:counter(q);position:absolute;top:16px;right:18px;font-size:34px;font-weight:800;color:#f5b30055;line-height:1}
+.qri-ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--ink);color:#f5b300;margin-bottom:6px}
+.qri-steps b{font-size:16.5px}
+.qri-steps li > span:last-child{color:var(--muted);font-size:14.5px}
+.qri-nota{display:flex;gap:10px;align-items:flex-start;margin-top:20px;padding:14px 16px;border-radius:10px;background:var(--ink);color:#fff;font-size:15px}
+.qri-nota svg{flex:none;color:#f5b300;margin-top:2px}
+.qri-nota b{color:#f5b300}
+@media (max-width:860px){.qri-steps{grid-template-columns:1fr}.qri{padding:24px 18px}}
+.qr-link{color:#ffd24d;font-weight:700;white-space:nowrap}
 .aviso{position:relative;z-index:16;padding:11px max(16px,env(safe-area-inset-right,0px)) 11px max(16px,env(safe-area-inset-left,0px));text-align:center;font-size:14px;font-weight:600;background:var(--ink);color:#fff}
 .aviso.alerta{background:#b42318}.aviso.ok{background:#127a3e}
 .foot a.staff{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:13.5px;color:var(--muted)}
@@ -646,6 +689,8 @@ section.band#seguridad{padding-top:56px}
 </style>
 </head>
 <body>
+</head></style>
+
 <?php if ($c['aviso']['activo'] && trim($c['aviso']['texto']) !== ''): ?>
 <div class="aviso <?= e($c['aviso']['tipo']) ?>" role="status"><?= e($c['aviso']['texto']) ?></div>
 <?php endif; ?>
@@ -707,7 +752,7 @@ section.band#seguridad{padding-top:56px}
           <div class="ph-copy">
             <span class="eyebrow">Formatos y precios</span>
             <h2>Precios de hoy</h2>
-            <p>Recibimos cilindros de cualquier color: naranjo, blanco o amarillo.<?= $desc ? ' Precio con descuento escaneando el QR.' : '' ?></p>
+            <p>Recibimos cilindros de cualquier color: naranjo, blanco o amarillo.<?= $desc ? ' Precio con descuento escaneando el QR. <a class="qr-link" href="#como-qr">¿Cómo funciona?</a>' : '' ?></p>
           </div>
           <div class="seg" role="group" aria-label="Tipo de entrega">
             <button type="button" class="on" data-seg="domicilio" aria-pressed="true">A domicilio</button>
@@ -736,6 +781,26 @@ section.band#seguridad{padding-top:56px}
       <p class="deal-note"><?= e($c['precios']['nota']) ?></p>
     </div>
   </section>
+
+<?php if ($desc): ?>
+  <section class="band qrinfo" id="como-qr">
+    <div class="wrap">
+      <div class="qri reveal">
+        <div class="qri-head">
+          <span class="qri-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg>Descuento QR</span>
+          <h2>¿Cómo funciona el descuento QR?</h2>
+          <p>Es fácil y lo activas una sola vez.</p>
+        </div>
+        <ol class="qri-steps">
+          <li><span class="qri-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><b>Trae tu celular y tu carnet</b><span>Los necesitas la primera vez, ya sea en el local o cuando llegue el repartidor.</span></li>
+          <li><span class="qri-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M13 10h5M13 14h4"/></svg></span><b>Te pedimos RUT y N° de documento</b><span>Con esos datos habilitamos tu descuento. Este proceso se hace <b>una sola vez</b>.</span></li>
+          <li><span class="qri-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg></span><b>Escanea el QR y paga menos</b><span>Pagas el precio con descuento QR que ves en esta página.</span></li>
+        </ol>
+        <p class="qri-nota"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><b>Un descuento al mes por persona.</b> Válido solo en los cilindros que muestran la etiqueta “Descuento QR”.</span></p>
+      </div>
+    </div>
+  </section>
+<?php endif; ?>
 
   <section class="band" id="locales" style="padding-top:0">
     <div class="wrap">

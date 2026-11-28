@@ -57,12 +57,14 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
     <li>Tu nombre, si decides escribirlo (es opcional).</li>
     <li>Una huella cifrada de tu conexión, que solo usamos para evitar pedidos falsos o repetidos. No guardamos tu dirección IP.</li>
   </ul>
+  <p><b>Descuento QR:</b> para habilitarlo te pedimos, una sola vez, tu <b>RUT</b> y el <b>número de documento</b> de tu carnet. Los usamos solo para verificar tu identidad y controlar que el descuento se use una vez al mes por persona. No los usamos para publicidad ni los compartimos con terceros. Puedes pedir que los eliminemos cuando quieras; en ese caso el descuento queda desactivado.</p>
   <p>Si nos escribes por WhatsApp, también recibimos tu número de teléfono a través de esa aplicación, que tiene su propia política de privacidad.</p>
 
   <h2>3. Para qué los usamos</h2>
   <ul>
     <li>Preparar, confirmar y entregar tu pedido.</li>
     <li>Contactarte si hay dudas con la dirección o el pedido.</li>
+    <li>Habilitar y controlar el descuento QR (uno al mes por persona).</li>
     <li>Llevar estadísticas internas de ventas (por ejemplo, cuántos cilindros se venden por comuna), sin identificar a las personas.</li>
   </ul>
   <p>La base para usarlos es tu consentimiento, que entregas al enviar el pedido, y la necesidad de cumplir con la entrega que nos solicitas.</p>

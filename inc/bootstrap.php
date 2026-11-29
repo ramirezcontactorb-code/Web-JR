@@ -315,3 +315,25 @@ function gj_procesar_foto(string $tmp, string $slot): string {
     @chmod($dir . '/' . $nombre, 0640);
     return $nombre;
 }
+
+
+/* ---------- Teléfonos adicionales ---------- */
+function gj_tel_href(string $n): string {
+    $d = preg_replace('/\D/', '', $n);
+    return 'tel:' . (str_starts_with(trim($n), '+') ? '+' : '') . $d;
+}
+/** Lista HTML de números adicionales (para pie de página y tarjetas de local). */
+function gj_extras_html(array $c, string $clase = 'tels'): string {
+    $ex = array_filter($c['contacto']['extras'] ?? [], fn($x) => trim($x['numero'] ?? '') !== '');
+    if (!$ex) return '';
+    $ic = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+    $wa = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.5 3.9 1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+    $h = '<ul class="' . e($clase) . '">';
+    foreach ($ex as $x) {
+        $tipo = ($x['tipo'] ?? '') === 'fijo' ? 'Fijo' : 'Celular';
+        $h .= '<li><span class="tl">' . e(($x['etiqueta'] ?? '') ?: $tipo) . '</span><a class="tn" href="' . e(gj_tel_href($x['numero'])) . '">' . $ic . e($x['numero']) . '</a>';
+        if (!empty($x['wa']) && $tipo === 'Celular') $h .= '<a class="tw" href="https://wa.me/' . e(gj_wa_digits($x['numero'])) . '" target="_blank" rel="noopener" aria-label="WhatsApp ' . e($x['numero']) . '">' . $wa . '</a>';
+        $h .= '</li>';
+    }
+    return $h . '</ul>';
+}

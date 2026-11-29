@@ -79,7 +79,15 @@ if ($yo && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (strlen(gj_wa_digits($tel)) < 8) $err[] = 'El teléfono no parece válido.';
                 if ($wa !== '' && strlen(gj_wa_digits($wa)) < 8) $err[] = 'El WhatsApp no parece válido.';
                 if ($err) break;
-                $c['contacto'] = ['telefono' => $tel, 'whatsapp' => $wa, 'emergencia' => post('emergencia', 30)];
+                $ex = [];
+                foreach ((array)($_POST['ex_num'] ?? []) as $i => $num) {
+                    $num = mb_substr(trim((string)$num), 0, 30); if ($num === '') continue;
+                    if (strlen(gj_wa_digits($num)) < 7) { $err[] = "El número “{$num}” no parece válido."; continue; }
+                    $tipo = ($_POST['ex_tipo'][$i] ?? '') === 'fijo' ? 'fijo' : 'celular';
+                    $ex[] = ['etiqueta' => mb_substr(trim((string)($_POST['ex_et'][$i] ?? '')), 0, 30), 'numero' => $num, 'tipo' => $tipo, 'wa' => $tipo === 'celular' && isset($_POST['ex_wa'][$i])];
+                }
+                if ($err) break;
+                $c['contacto'] = ['telefono' => $tel, 'whatsapp' => $wa, 'emergencia' => post('emergencia', 30), 'extras' => $ex];
                 gj_save_config($c, $quien, 'Actualizó datos de contacto'); flash('Datos de contacto guardados.'); ir('contacto');
             case 'locales':
                 if (post('direccion') === '') { $err[] = 'La dirección del local principal no puede quedar vacía.'; break; }
@@ -380,6 +388,19 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
       <?= campo('Teléfono de pedidos', 'telefono', $c['contacto']['telefono'], 'required maxlength="30" inputmode="tel"', 'Se muestra en toda la página y en el botón Llamar.') ?>
       <?= campo('WhatsApp', 'whatsapp', $c['contacto']['whatsapp'], 'maxlength="30" inputmode="tel"', 'Si lo dejas vacío se usa el teléfono de pedidos. Con código de país: +56 9 ...') ?>
       <?= campo('Fono de emergencia', 'emergencia', $c['contacto']['emergencia'], 'maxlength="30"', 'Aparece en Seguridad y en el pie de página.') ?>
+    </div>
+    <div class="card-h" style="margin-top:12px"><h2>Otros números</h2></div>
+    <p class="muted small">Celulares o teléfonos fijos adicionales. Aparecen en la tarjeta del local y en el pie de página, y al tocarlos se abre la llamada. Deja la fila vacía para no usarla.</p>
+    <div class="extras">
+      <div class="ex-h"><span>Nombre</span><span>Número</span><span>Tipo</span><span>WhatsApp</span></div>
+      <?php $exs = array_values($c['contacto']['extras'] ?? []); for ($i = 0; $i < max(6, count($exs) + 2); $i++): $x = $exs[$i] ?? ['etiqueta' => '', 'numero' => '', 'tipo' => 'celular', 'wa' => false]; ?>
+      <div class="ex-r">
+        <input name="ex_et[<?= $i ?>]" id="ex_et-<?= $i ?>" value="<?= e($x['etiqueta']) ?>" maxlength="30" placeholder="Ej: Local, Reparto, Oficina" aria-label="Nombre del número <?= $i + 1 ?>">
+        <input name="ex_num[<?= $i ?>]" id="ex_num-<?= $i ?>" value="<?= e($x['numero']) ?>" maxlength="30" inputmode="tel" placeholder="+56 9 1234 5678 o 2 2345 6789" aria-label="Número <?= $i + 1 ?>">
+        <select name="ex_tipo[<?= $i ?>]" id="ex_tipo-<?= $i ?>" aria-label="Tipo del número <?= $i + 1 ?>"><option value="celular" <?= ($x['tipo'] ?? '') !== 'fijo' ? 'selected' : '' ?>>Celular</option><option value="fijo" <?= ($x['tipo'] ?? '') === 'fijo' ? 'selected' : '' ?>>Fijo</option></select>
+        <label class="check sm"><input type="checkbox" name="ex_wa[<?= $i ?>]" id="ex_wa-<?= $i ?>" <?= !empty($x['wa']) ? 'checked' : '' ?>><span>Sí</span></label>
+      </div>
+      <?php endfor; ?>
     </div>
     <div class="actions"><button class="btn" type="submit">Guardar contacto</button></div>
   </form>

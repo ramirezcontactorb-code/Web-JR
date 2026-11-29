@@ -5,6 +5,7 @@ return [
     'telefono'   => '+56 9 3084 7509',
     'whatsapp'   => '+56 9 3084 7509',
     'emergencia' => '600 600 77 99',
+    'extras'     => [],   // [['etiqueta' => 'Local', 'numero' => '+56 2 2345 6789', 'tipo' => 'fijo', 'wa' => false], ...]
   ],
   'local' => [
     'nombre'    => 'Gas JR',

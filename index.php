@@ -656,6 +656,13 @@ section.band#seguridad{padding-top:56px}
 .nav-links a.nav-qr{color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:6px}
 .nav-links a.nav-qr::before{content:"";width:8px;height:8px;border-radius:50%;background:#f5b300;box-shadow:0 0 0 3px #f5b30033}
 #como-qr{scroll-margin-top:80px}
+.emergency .nums a{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none;font-variant-numeric:tabular-nums;border:1px solid var(--line);transition:transform .2s,box-shadow .2s}
+.emergency .nums a.hot{background:#b42318;color:#fff;border-color:#b42318}
+.emergency .nums a:hover{transform:translateY(-2px);box-shadow:0 10px 20px -12px #0008}
+.foot a.emg{color:#fff;text-decoration:none}
+.foot a.emg:hover{color:#fff;filter:brightness(1.15)}
+.foot a.emg.bomb{background:#b42318}
+.emergency .nums a:focus-visible,.foot a.emg:focus-visible{outline:2px solid var(--brand-2);outline-offset:3px}
 .aviso{position:relative;z-index:16;padding:11px max(16px,env(safe-area-inset-right,0px)) 11px max(16px,env(safe-area-inset-left,0px));text-align:center;font-size:14px;font-weight:600;background:var(--ink);color:#fff}
 .aviso.alerta{background:#b42318}.aviso.ok{background:#127a3e}
 .foot a.staff{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:13.5px;color:var(--muted)}
@@ -664,6 +671,17 @@ section.band#seguridad{padding-top:56px}
 .hero-meta .estado{color:var(--ink)}
 .hero-meta .estado:not([hidden]) + span{flex-basis:100%;padding-left:16px}
 .dot-on.off{background:#e5484d}
+.tels{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tels li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14.5px}
+.tels .tl{min-width:72px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tels a{text-decoration:none}
+.tels .tn{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.tels .tn svg{color:var(--brand)}
+.tels .tw{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1fb855;color:#fff}
+.tels a:hover .tn,.tels .tn:hover{color:var(--brand)}
+.local dd a.tn{color:var(--ink);text-decoration:none;font-weight:600}
+.foot a.big{color:var(--ink)!important;text-decoration:none}
+.foot .foot-tels{margin-top:4px}
 
 /* Cilindros con descuento QR destacados */
 .pcard:has(.pmodo.conqr:not([hidden])){border:2px solid #f5b300!important;background:linear-gradient(180deg,#f5b3001f,#ffffff08 55%)!important;box-shadow:0 0 0 4px #f5b30022,0 22px 40px -22px #f5b300aa}
@@ -815,12 +833,12 @@ section.band#seguridad{padding-top:56px}
       </div>
       <div class="locales">
         <article class="local reveal"><span class="big">01</span><div><?php if ($fl = gj_foto_url($c, 'local')): ?><img class="local-foto" src="<?= e($fl) ?>" alt="Fachada de <?= e($L['nombre']) ?>" loading="lazy"><?php endif; ?><h3><?= e($L['nombre']) ?></h3>
-          <dl><dt>Dirección</dt><dd><a class="addr" href="<?= e($mapsUrl) ?>" target="_blank" rel="noopener"><?= e($L['direccion']) ?><?= $L['comuna'] ? ', ' . e($L['comuna']) : '' ?></a></dd><dt>Horario</dt><dd><?= e($horaLarga) ?></dd><dt>Teléfono</dt><dd class="js-num"><?= e($tel) ?></dd></dl>
+          <dl><dt>Dirección</dt><dd><a class="addr" href="<?= e($mapsUrl) ?>" target="_blank" rel="noopener"><?= e($L['direccion']) ?><?= $L['comuna'] ? ', ' . e($L['comuna']) : '' ?></a></dd><dt>Horario</dt><dd><?= e($horaLarga) ?></dd><dt>Teléfono</dt><dd><a class="tn js-num" href="<?= e(gj_tel_href($tel)) ?>"><?= e($tel) ?></a></dd></dl><?= gj_extras_html($c, 'tels') ?>
           <a class="maps" href="<?= e($mapsUrl) ?>" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar en Google Maps</a>
           <div class="mapa"><iframe title="Mapa de <?= e($L['nombre']) ?>, <?= e($L['direccion']) ?>" src="<?= e(gj_maps_embed($L['direccion'], $L['comuna'])) ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div></article>
         <?php if ($L2['activo'] && trim($L2['direccion']) !== ''): $m2 = gj_maps_url($L2['direccion'], $L2['comuna']); ?>
         <article class="local reveal"><span class="big">02</span><div><?php if ($fl2 = gj_foto_url($c, 'local2')): ?><img class="local-foto" src="<?= e($fl2) ?>" alt="Fachada de <?= e($L2['nombre']) ?>" loading="lazy"><?php endif; ?><h3><?= e($L2['nombre']) ?></h3>
-          <dl><dt>Dirección</dt><dd><a class="addr" href="<?= e($m2) ?>" target="_blank" rel="noopener"><?= e($L2['direccion']) ?><?= $L2['comuna'] ? ', ' . e($L2['comuna']) : '' ?></a></dd><dt>Horario</dt><dd><?= e($horaLarga) ?></dd><dt>Teléfono</dt><dd class="js-num"><?= e($tel) ?></dd></dl>
+          <dl><dt>Dirección</dt><dd><a class="addr" href="<?= e($m2) ?>" target="_blank" rel="noopener"><?= e($L2['direccion']) ?><?= $L2['comuna'] ? ', ' . e($L2['comuna']) : '' ?></a></dd><dt>Horario</dt><dd><?= e($horaLarga) ?></dd><dt>Teléfono</dt><dd><a class="tn js-num" href="<?= e(gj_tel_href($tel)) ?>"><?= e($tel) ?></a></dd></dl><?= gj_extras_html($c, 'tels') ?>
           <a class="maps" href="<?= e($m2) ?>" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar en Google Maps</a></div></article>
         <?php else: ?>
         <article class="local soon reveal"><span class="big">02</span><div><span class="soon-tag">Próximamente</span><h3><?= e($L2['titulo_pronto']) ?></h3>
@@ -853,7 +871,7 @@ section.band#seguridad{padding-top:56px}
         <div class="emergency">
           <b class="q">¿Siente olor a gas?</b>
           <p>Cierra la llave del cilindro. Si la válvula sigue soltando gas, coloca un paño mojado encima de ella. Abre puertas y ventanas, no prendas luces ni fósforos y llama al Fono Emergencia o a Bomberos.</p>
-          <div class="nums"><span class="hot">Fono Emergencia <?= e($c['contacto']['emergencia']) ?></span><span>Bomberos 132</span></div>
+          <div class="nums"><a class="hot" href="tel:<?= e(gj_wa_digits($c['contacto']['emergencia'])) ?>" aria-label="Llamar al Fono Emergencia <?= e($c['contacto']['emergencia']) ?>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Fono Emergencia <?= e($c['contacto']['emergencia']) ?></a><a href="tel:132" aria-label="Llamar a Bomberos 132"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Bomberos 132</a></div>
         </div>
       </div>
       <ul class="safety-list reveal">
@@ -882,11 +900,11 @@ section.band#seguridad{padding-top:56px}
     <div>
       <h4>Atención al cliente</h4>
       <span>Pedidos de cilindros</span>
-      <span class="big js-num"><?= e($tel) ?></span>
+      <a class="big js-num" href="<?= e(gj_tel_href($tel)) ?>"><?= e($tel) ?></a><?= gj_extras_html($c, 'tels foot-tels') ?>
       <hr>
       <span>Fono emergencia</span>
-      <span class="emg"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><?= e($c['contacto']['emergencia']) ?></span>
-      <span>Bomberos: 132</span>
+      <a class="emg" href="tel:<?= e(gj_wa_digits($c['contacto']['emergencia'])) ?>" aria-label="Llamar al Fono Emergencia"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><?= e($c['contacto']['emergencia']) ?></a>
+      <a class="emg bomb" href="tel:132" aria-label="Llamar a Bomberos 132"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Bomberos 132</a>
     </div>
     <div>
       <h4>Horario de atención</h4>

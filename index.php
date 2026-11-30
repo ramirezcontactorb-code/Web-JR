@@ -35,7 +35,11 @@ header('Content-Type: text/html; charset=utf-8');
 <meta property="og:description" content="<?= e($c['seo']['descripcion']) ?>">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CL">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%230b1f4d'/%3E%3Cpath d='M24 8.5c-1 5.2-7.5 9.2-7.5 16.5a7.5 7.5 0 0 0 15 0c0-3.2-1.5-5.8-3.2-7.5-.3 2.8-1.7 4.3-3.4 4.9C26.4 18.6 26 13.2 24 8.5z' fill='%235aa0ff'/%3E%3Cpath d='M24 25.5c-.7 2.1-3.1 3.5-3.1 6.1a3.1 3.1 0 0 0 6.2 0c0-2.1-1.7-3.8-3.1-6.1z' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
@@ -642,7 +646,7 @@ section.band#seguridad{padding-top:56px}
 .qri-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:#f5b300;color:#0b1f4d;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .qri h2{font-size:clamp(26px,3vw,38px);letter-spacing:-.03em;line-height:1.1}
 .qri-head p{color:var(--muted);font-size:17px}
-.qri-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:q}
+.qri-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:q}
 .qri-steps li{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:12px;background:#fff;border:1px solid var(--line);counter-increment:q;min-width:0}
 .qri-steps li::before{content:counter(q);position:absolute;top:16px;right:18px;font-size:34px;font-weight:800;color:#f5b30055;line-height:1}
 .qri-ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--ink);color:#f5b300;margin-bottom:6px}
@@ -663,6 +667,66 @@ section.band#seguridad{padding-top:56px}
 .foot a.emg:hover{color:#fff;filter:brightness(1.15)}
 .foot a.emg.bomb{background:#b42318}
 .emergency .nums a:focus-visible,.foot a.emg:focus-visible{outline:2px solid var(--brand-2);outline-offset:3px}
+
+/* Sección Gasco */
+.gasco{padding-block:24px 8px!important}
+.gx{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.gx-foto{position:relative;border-radius:16px;overflow:hidden;max-width:100%;aspect-ratio:474/514;background:#e8eef9;box-shadow:0 30px 60px -36px #0b1f4d99}
+.gx-foto img{display:block;width:100%;height:100%;object-fit:cover}
+.gx-copy{display:flex;flex-direction:column;gap:16px;align-items:flex-start;min-width:0}
+.gx-logo{width:220px;max-width:70%;height:auto}
+.gx-copy h2{font-size:clamp(30px,3.6vw,46px);letter-spacing:-.03em;line-height:1.08}
+.gx-copy h2 em{font-style:normal;color:var(--brand)}
+.gx-copy p{color:var(--muted);font-size:17px;max-width:34em}
+.gx-copy p b{color:#e4002b}
+.gx-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gx-list li{display:flex;gap:10px;align-items:center;font-weight:600}
+.gx-list li::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:#e8f1ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231240c4' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}
+.foot .gx-sello{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}
+.foot .gx-sello img{height:28px;width:auto;mix-blend-mode:multiply}
+@media (max-width:860px){.gx{grid-template-columns:1fr;gap:28px}.gx-foto{max-width:460px}}
+
+/* Portada con foto de reparto Gasco */
+.stage::before{display:none!important}
+.stage{padding-top:0!important}
+.hero-foto{margin:0;position:relative;border-radius:20px;overflow:hidden;aspect-ratio:474/514;max-width:100%;max-height:560px;margin-left:auto;background:#e8eef9;box-shadow:0 30px 60px -34px #0b1f4dAA}
+.hero-foto img{display:block;width:100%;height:100%;object-fit:cover}
+.stage .price-tag{left:-22px!important;top:auto!important;bottom:36px;z-index:3;background:#fff}
+.hero-marca{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:var(--muted)}
+.hero-marca img{height:40px;width:auto}
+.hero-marca span{padding-left:12px;border-left:1px solid var(--line)}
+@media (max-width:980px){
+  .hero-grid{gap:20px}
+  .stage{order:0;max-width:none!important}
+  .hero-foto{aspect-ratio:16/10;max-height:none;margin:0}
+  .hero-foto img{object-position:center 35%}
+  .stage .price-tag{left:12px!important;bottom:12px}
+}
+@media (max-width:560px){.hero-copy{gap:18px}.hero-foto{aspect-ratio:4/3;border-radius:16px}.hero-marca img{height:32px}.stage .price-tag{left:auto!important;right:10px;top:auto!important;bottom:10px;padding:7px 10px!important;transform:none}.stage .price-tag small{font-size:9.5px}.stage .price-tag b{font-size:16px!important}.stage .price-tag span{font-size:10.5px}.hero-grid{padding-top:16px!important}}
+
+/* Reparto con foto del camión */
+.zonas-grid{grid-template-columns:1fr 1.1fr!important;gap:40px!important;align-items:center!important;padding:0!important;background:#fff!important;border:2px dashed #cdd6ea;overflow:hidden}
+.zonas-grid > .sec-head{padding:44px 0 44px 44px;margin:0}
+.zonas-foto{margin:0;height:100%;min-height:340px;max-width:100%}
+.zonas-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:40% 55%}
+.zonas-datos{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 28px}
+.zonas-datos li{display:flex;flex-direction:column;padding-left:12px;border-left:3px solid #f5b300}
+.zonas-datos b{font-size:15px}.zonas-datos span{font-size:13px;color:var(--muted)}
+@media (max-width:980px){.zonas-grid{grid-template-columns:1fr!important;gap:0!important}.zonas-grid > .sec-head{padding:28px 22px}.zonas-foto{order:-1;min-height:0;aspect-ratio:16/9}}
+.qri-head p b{color:var(--ink)}
+.qri-req{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:20px}
+.qri-req > div{padding:14px 16px;border-radius:10px;font-size:14.5px;line-height:1.5}
+.qri-req > div:first-child{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.qri-mes{background:var(--ink);color:#fff}
+.qri-mes b{color:#f5b300}
+.qri-link{display:inline-block;margin-top:14px;font-size:14px;font-weight:700;color:var(--brand)}
+@media (max-width:1100px){.qri-steps{grid-template-columns:repeat(2,1fr)!important}}
+@media (max-width:620px){.qri-steps{grid-template-columns:1fr!important}.qri-req{grid-template-columns:1fr}}
+.canje{display:block;margin-bottom:4px;color:#fff;font-weight:700}
+.qri-top{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:28px}
+.qri-top .qri-head{margin-bottom:0}
+.gc-logo{flex:none;width:200px;max-width:40%;height:auto}
+@media (max-width:620px){.qri-top{flex-direction:column-reverse;align-items:flex-start;gap:12px}.gc-logo{width:150px;max-width:60%}}
 .aviso{position:relative;z-index:16;padding:11px max(16px,env(safe-area-inset-right,0px)) 11px max(16px,env(safe-area-inset-left,0px));text-align:center;font-size:14px;font-weight:600;background:var(--ink);color:#fff}
 .aviso.alerta{background:#b42318}.aviso.ok{background:#127a3e}
 .foot a.staff{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:13.5px;color:var(--muted)}
@@ -734,6 +798,7 @@ section.band#seguridad{padding-top:56px}
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <span class="eyebrow">Gas licuado · Región Metropolitana</span>
+      <div class="hero-marca"><img class="gx-logo" src="<?= e(gj_foto_url($c, 'gasco_logo') ?? 'img/gasco-logo.webp') ?>" alt="Gasco" width="700" height="212"><span>Distribuidora de gas licuado</span></div>
       <h1>¿Se te acabó el gas? <em class="trazo">Te lo llevamos.</em></h1>
       <p class="lead">Escríbenos por WhatsApp o llámanos y te dejamos el cilindro en la puerta. Si pasas por el local en <?= e($L['direccion']) ?>, te sale más barato.</p>
       <div class="hero-ctas">
@@ -746,18 +811,13 @@ section.band#seguridad{padding-top:56px}
 
     <div class="stage">
       <?php if ($tagMin !== null): ?><div class="price-tag"><small>Cilindro <?= e($tagKg) ?> kg</small><b>desde <?= e(gj_clp($tagMin)) ?></b><span><?= $tagQr ? 'con descuento QR ' : 'precio ' ?><?= e($tagModo) ?></span></div><?php endif; ?>
-      <div class="lineup" aria-label="Cilindros de 5, 11, 15 y 45 kg">
-        <div class="unit u5"><div class="cyl-svg js-cyl" data-h="166"></div><span class="lbl">5<small>KG</small></span></div>
-        <div class="unit u11"><div class="cyl-svg js-cyl" data-h="188"></div><span class="lbl">11<small>KG</small></span></div>
-        <div class="unit u15"><div class="cyl-svg js-cyl" data-h="218"></div><span class="lbl">15<small>KG</small></span></div>
-        <div class="unit u45"><div class="cyl-svg js-cyl" data-h="336"></div><span class="lbl">45<small>KG</small></span></div>
-      </div>
+      <figure class="hero-foto"><img class="gx-reparto" src="<?= e(gj_foto_url($c, 'reparto') ?? 'img/gasco-reparto.webp') ?>" alt="Repartidor llevando un cilindro de gas Gasco junto al camión" width="474" height="514" fetchpriority="high"></figure>
     </div>
   </div>
 
   <div class="perks">
     <div class="wrap">
-      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg><span><b>Mismo local de siempre</b><small>Ahora como Gas JR</small></span></div>
+      <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg><span><b>Mismo local de siempre</b><small>Ahora con gas Gasco</small></span></div>
       <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span><b>Reparto a domicilio</b><small><?= e($c['reparto']['resumen']) ?></small></span></div>
       <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span><b>Todo medio de pago</b><small>Efectivo, tarjetas y transferencia</small></span></div>
       <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span><b>Cilindros sellados</b><small>Revisados antes de salir</small></span></div>
@@ -774,7 +834,7 @@ section.band#seguridad{padding-top:56px}
           <div class="ph-copy">
             <span class="eyebrow">Formatos y precios</span>
             <h2>Precios de hoy</h2>
-            <p>Recibimos cilindros de cualquier color: naranjo, blanco o amarillo.<?= $desc ? ' Precio con descuento escaneando el QR. <a class="qr-link" href="#como-qr">¿Cómo funciona?</a>' : '' ?></p>
+            <p><b class="canje">¿Tienes cilindro de otro color? Te lo cambiamos por uno Gasco.</b> Recibimos cilindros de cualquier color: naranjo, blanco o amarillo.<?= $desc ? ' Precio con descuento escaneando el QR. <a class="qr-link" href="#como-qr">¿Cómo funciona?</a>' : '' ?></p>
           </div>
           <div class="seg" role="group" aria-label="Tipo de entrega">
             <button type="button" class="on" data-seg="domicilio" aria-pressed="true">A domicilio</button>
@@ -808,17 +868,25 @@ section.band#seguridad{padding-top:56px}
   <section class="band qrinfo" id="como-qr">
     <div class="wrap">
       <div class="qri reveal">
-        <div class="qri-head">
+        <div class="qri-top">
+          <div class="qri-head">
           <span class="qri-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg>Descuento QR</span>
           <h2>¿Cómo funciona el descuento QR?</h2>
-          <p>Es fácil y lo activas una sola vez.</p>
+          <p>Es el programa <b>Gas Contigo</b> de Gasco: ahorra <b>hasta $4.000</b> retirando tu cilindro en nuestro local.</p>
+        </div>
+          <img class="gc-logo" src="img/gascontigo.webp" alt="Gas Contigo de Gasco" width="305" height="202" loading="lazy">
         </div>
         <ol class="qri-steps">
-          <li><span class="qri-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><b>Trae tu celular y tu carnet</b><span>Los necesitas la primera vez, ya sea en el local o cuando llegue el repartidor.</span></li>
-          <li><span class="qri-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M13 10h5M13 14h4"/></svg></span><b>Te pedimos RUT y N° de documento</b><span>Con esos datos habilitamos tu descuento. Este proceso se hace <b>una sola vez</b>.</span></li>
-          <li><span class="qri-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg></span><b>Escanea el QR y paga menos</b><span>Pagas el precio con descuento QR que ves en esta página.</span></li>
+          <li><span class="qri-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V4h3M17 4h3v3M21 17v3h-3M7 20H4v-3"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><path d="M13 13h4v4"/></svg></span><b>Pide el QR en nuestro local</b><span>Escanéalo con tu celular y registra tu número de teléfono.</span></li>
+          <li><span class="qri-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><path d="m12 7 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg></span><b>Elige “Retiro en local”</b><span>En la página de Gas Contigo, selecciona esa opción.</span></li>
+          <li><span class="qri-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="15" rx="4"/><path d="M9 3h6v3H9zM12 11c-1.5 1.6-2 2.5-2 3.5a2 2 0 0 0 4 0c0-1-.5-1.9-2-3.5z"/></svg></span><b>Elige la carga</b><span>Selecciona el cilindro que quieres comprar.</span></li>
+          <li><span class="qri-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M10 9h4M10 12h4"/><path d="M11 18h2"/></svg></span><b>Recibe tu código</b><span>Te llega un código al teléfono. Muéstralo al retirar en el local y pagas con descuento.</span></li>
         </ol>
-        <p class="qri-nota"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><b>Un descuento al mes por persona.</b> Válido solo en los cilindros que muestran la etiqueta “Descuento QR”.</span></p>
+        <div class="qri-req">
+          <div><b>La primera vez trae tu celular y tu carnet.</b> Te pediremos tu RUT y número de documento para habilitar el descuento. Este registro se hace <b>una sola vez</b>.</div>
+          <div class="qri-mes"><b>Un descuento al mes por persona.</b> Monto, vigencia y stock según el distribuidor.</div>
+        </div>
+        <a class="qri-link" href="https://digital.gasco.cl/gascontigo/" target="_blank" rel="noopener">Más información en Gas Contigo (Gasco) →</a>
       </div>
     </div>
   </section>
@@ -858,7 +926,12 @@ section.band#seguridad{padding-top:56px}
           <span>¿Estás más lejos?</span>
           <a class="btn btn-dark js-wa" href="#contacto">Consúltanos por WhatsApp</a>
         </div>
+        <ul class="zonas-datos">
+          <li><b>Reparto en camión</b><span>Cilindros Gasco a tu puerta</span></li>
+          <li><b>Lunes a domingo</b><span>Según horario de atención</span></li>
+        </ul>
       </div>
+      <figure class="zonas-foto reveal"><img class="gx-camion" src="<?= e(gj_foto_url($c, 'camion') ?? 'img/gasco-camion.webp') ?>" alt="Camión de reparto de gas Gasco" width="1100" height="733" loading="lazy"></figure>
     </div></div>
   </section>
 
@@ -890,6 +963,7 @@ section.band#seguridad{padding-top:56px}
     <div>
       <div class="f-logo"><svg class="mark" width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgF2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#9ad7ff"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="#0b1f4d"/><path d="M24 8.5c-1 5.2-7.5 9.2-7.5 16.5a7.5 7.5 0 0 0 15 0c0-3.2-1.5-5.8-3.2-7.5-.3 2.8-1.7 4.3-3.4 4.9C26.4 18.6 26 13.2 24 8.5z" fill="url(#lgF2)"/><path d="M24 25.5c-.7 2.1-3.1 3.5-3.1 6.1a3.1 3.1 0 0 0 6.2 0c0-2.1-1.7-3.8-3.1-6.1z" fill="#fff"/></svg><span class="wm">Gas<b>JR</b></span></div>
       <p>Tu gas de barrio, con despacho a domicilio.</p>
+      <div class="gx-sello"><img class="gx-logo-foot" src="<?= e(gj_foto_url($c, 'gasco_logo') ?? 'img/gasco-logo.webp') ?>" alt="Gasco" width="700" height="212"><span>Vendemos gas Gasco</span></div>
       <?php if ($redes): ?><div class="social" aria-label="Redes sociales">
         <?php if (!empty($redes['facebook'])): ?><a href="<?= e($redes['facebook']) ?>" target="_blank" rel="noopener" aria-label="Facebook de Gas JR"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877f2" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V14h2.7v8z"/></svg></a><?php endif; ?>
         <?php if (!empty($redes['instagram'])): ?><a href="<?= e($redes['instagram']) ?>" target="_blank" rel="noopener" aria-label="Instagram de Gas JR"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f9a33a"/><stop offset=".5" stop-color="#e1306c"/><stop offset="1" stop-color="#7a3cf0"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#igg)" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="url(#igg)" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="#e1306c"/></svg></a><?php endif; ?>

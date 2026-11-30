@@ -212,6 +212,11 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Panel Gas JR<?= $yo ? ' · ' . e($SECCIONES[$seccion][0] ?? '') : '' ?></title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="panel.css?v=<?= @filemtime(__DIR__ . '/panel.css') ?: 1 ?>">
@@ -537,11 +542,12 @@ $MARK = '<svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><def
     <?php foreach (GJ_FOTOS as $slot => $titulo):
       $url = gj_foto_url($c, $slot);
       $esCil = str_starts_with($slot, 'cil');
-      $prev = $url ? '../' . $url : ($esCil ? '../img/cil-' . substr($slot, 3) . '.webp' : null);
-      $ayuda = $esCil ? 'De frente, con fondo blanco o transparente y el cilindro completo.' : ($slot === 'local' ? 'Fachada del local con el letrero, foto horizontal.' : 'Se muestra cuando el segundo local está activo.'); ?>
+      $def = ['reparto' => '../img/gasco-reparto.webp', 'camion' => '../img/gasco-camion.webp', 'gasco_logo' => '../img/gasco-logo.webp'];
+      $prev = $url ? '../' . $url : ($esCil ? '../img/cil-' . substr($slot, 3) . '.webp' : ($def[$slot] ?? null));
+      $ayuda = $esCil ? 'De frente, con fondo blanco o transparente y el cilindro completo.' : ['local' => 'Fachada del local con el letrero, foto horizontal.', 'local2' => 'Se muestra cuando el segundo local está activo.', 'reparto' => 'Foto vertical del repartidor. Es la primera foto de la página.', 'camion' => 'Foto horizontal del camión. Se muestra en la sección Reparto.', 'gasco_logo' => 'Logo oficial de Gasco (PNG con fondo transparente o blanco).'][$slot] ?? ''; ?>
       <article class="foto">
-        <div class="fprev <?= $esCil ? 'cil' : '' ?>"><?php if ($prev): ?><img src="<?= e($prev) ?>" alt="<?= e($titulo) ?>" loading="lazy"><?php else: ?><span>Sin foto</span><?php endif; ?></div>
-        <div class="finfo"><b><?= e($titulo) ?></b><small><?= $url ? 'Foto propia · subida el ' . e(date('d/m/Y', (int)$c['fotos'][$slot]['v'])) : ($esCil ? 'Usando la imagen original' : 'Sin foto (no se muestra)') ?></small><small class="muted"><?= e($ayuda) ?></small></div>
+        <div class="fprev <?= ($esCil || $slot === 'gasco_logo') ? 'cil' : '' ?>"><?php if ($prev): ?><img src="<?= e($prev) ?>" alt="<?= e($titulo) ?>" loading="lazy"><?php else: ?><span>Sin foto</span><?php endif; ?></div>
+        <div class="finfo"><b><?= e($titulo) ?></b><small><?= $url ? 'Foto propia · subida el ' . e(date('d/m/Y', (int)$c['fotos'][$slot]['v'])) : (($esCil || isset($def[$slot])) ? 'Usando la imagen original' : 'Sin foto (no se muestra)') ?></small><small class="muted"><?= e($ayuda) ?></small></div>
         <form method="post" enctype="multipart/form-data" class="fup"><?= gj_csrf_field() ?><input type="hidden" name="accion" value="foto_subir"><input type="hidden" name="slot" value="<?= e($slot) ?>">
           <label class="btn ghost sm filebtn"><input type="file" name="foto" id="foto-<?= e($slot) ?>" accept="image/jpeg,image/png,image/webp" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()"><?= $url ? 'Cambiar foto' : 'Subir foto' ?></label>
         </form>

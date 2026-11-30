@@ -14,6 +14,7 @@ const GJ_KG             = ['5', '11', '15', '45'];
 const GJ_FOTOS         = [
     'cil5' => 'Cilindro 5 kg', 'cil11' => 'Cilindro 11 kg', 'cil15' => 'Cilindro 15 kg', 'cil45' => 'Cilindro 45 kg',
     'local' => 'Fachada del local principal', 'local2' => 'Fachada del segundo local',
+    'reparto' => 'Foto de portada (repartidor)', 'camion' => 'Foto del camión (sección Reparto)', 'gasco_logo' => 'Logo Gasco',
 ];
 const GJ_ESTADOS        = ['nuevo' => 'Nuevo', 'confirmado' => 'Confirmado', 'en_camino' => 'En camino', 'entregado' => 'Entregado', 'cancelado' => 'Cancelado'];
 
@@ -300,7 +301,7 @@ function gj_procesar_foto(string $tmp, string $slot): string {
         if ($o === 3) $img = imagerotate($img, 180, 0); elseif ($o === 6) $img = imagerotate($img, -90, 0); elseif ($o === 8) $img = imagerotate($img, 90, 0);
     }
     $w = imagesx($img); $h = imagesy($img);
-    $esCil = str_starts_with($slot, 'cil');
+    $esCil = str_starts_with($slot, 'cil') || $slot === 'gasco_logo';
     $max = $esCil ? 700 : 1600; // alto máximo para cilindros, ancho máximo para locales
     $k = $esCil ? min(1, $max / $h) : min(1, $max / $w);
     $nw = max(1, (int)round($w * $k)); $nh = max(1, (int)round($h * $k));
